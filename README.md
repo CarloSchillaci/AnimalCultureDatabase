@@ -1,6 +1,4 @@
 # Zoo Animal Behavior Monitoring
-##
-
 
 ## Description
 The Animal Culture Database (ACDB) is an open-access resource designed to document and analyze animal cultural behaviors. The database includes descriptions of 128 behaviors from 61 species, covering a range of behaviors such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
