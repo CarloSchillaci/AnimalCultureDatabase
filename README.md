@@ -1,83 +1,41 @@
-# Group_11_Schillaci
+# Zoo Animal Behavior Monitoring
+##
 
-
-
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab-edu.supsi.ch/dti-isin/roberto.guidi/didattica/data_science/software_modelling_lab/d2a_2024_2025/lab-projects/group_11_schillaci.git
-git branch -M main
-git push -uf origin main
-
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab-edu.supsi.ch/dti-isin/roberto.guidi/didattica/data_science/software_modelling_lab/d2a_2024_2025/lab-projects/group_11_schillaci/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Zoo Animal Behavior Monitoring
 
 ## Description
-Zoo Behavior Monitor è un'applicazione web progettata per monitorare e registrare i comportamenti degli animali in uno zoo, con l'obiettivo di migliorare la comprensione e la gestione del loro benessere. Il sistema consente:
--La registrazione di eventi comportamentali (attività, interazioni, alimentazione, riposo, ecc.).
--L’analisi statistica dei dati raccolti.
--La visualizzazione dei comportamenti tramite grafici dinamici.
+The Animal Culture Database (ACDB) is an open-access resource designed to document and analyze animal cultural behaviors. The database includes descriptions of 128 behaviors from 61 species, covering a range of behaviors such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
 
-Il progetto è sviluppato in Python utilizzando Flask per il backend e una client library in grado di interfacciarsi con i servizi esposti, includendo anche funzionalità di visualizzazione.
+This web service allows researchers, educators, and conservationists to easily interact with data related to animal culture and social learning. The application includes a backend developed with Flask, which interacts with a relational database to store and retrieve information on animal behaviors. It also features a client library in Python that can be used to query the database and generate visualizations of the data.
 
-Features: 
+## Features: 
 
-Inserimento manuale o automatico di eventi comportamentali
-API per gestione degli animali e dei comportamenti
-Statistiche su frequenza, durata e distribuzione dei comportamenti
-Client Python per accedere al servizio e generare grafici
+    Provides APIs for managing species, groups, and behaviors
 
-Dataset:
+    Allows for querying and aggregation of behavioral data
 
-valutando l'utilizzo di uno dei seguenti dataset
+    Generates statistical insights and visualizations
+
+    Integration with an SQLite-based database
+
+    Uses a Python client to interact with the web service and create graphs
 
 
-https://www.movebank.org/cms/movebank-main
-https://www.kaggle.com
+
+## Dataset:
+
+The dataset used in the project comes from The Animal Culture Database (ACDB), which includes:
+
+    Species Table: Contains taxonomic data and social structure information for each species.
+
+    Groups Table: Includes data about specific groups of animals, such as location and group size.
+
+    Behaviors Table: Details of the behaviors including transmission and impact from human activity.
+
+    Sources Table: Contains references to the primary sources for each record in the dataset.
+
+You can access the full dataset through the following links:
+
+    https://datadiversitylab.github.io/ACDB/
 
 ## Badges
 On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
@@ -92,23 +50,34 @@ Within a particular ecosystem, there may be a common way of installing things, s
 Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
 ## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+For help, please open an issue on the GitLab repository or contact us via email
 
 ## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+Version 1.0.0:
+
+    Initial release with behavior tracking and reporting features
+
+Version 1.1.0:
+
+     Addition of machine learning models for behavior prediction
+
+Version 1.2.0
+
+     Expand dataset with more species and additional behavior types
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+We welcome contributions! If you would like to contribute to the project, feel free to fork the repository, submit a pull request, or create an issue.
 
 ## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Project author:
+Carlo Schillaci
+
+A thank you for the authors of the dataset:
+
+Basava, Kiran Chetana; Alam, Md Nafis Ul; Martinet, Kristen; Roberts, Liam; Cherry, Paige; Garcia-Verdugo, Hector; et al. (2025). The Animal Culture Database (ACDB) v1.0.0 data and code. University of Arizona Research Data Repository. Dataset. https://doi.org/10.25422/azu.data.28850996.v1
 
 ## License
-For open source projects, say how it is licensed.
+This project is licensed under the MIT License.
 
 ## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Development is ongoing, and we are open to contributions.
