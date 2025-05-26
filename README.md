@@ -2,25 +2,22 @@
 
 The Animal Culture Database (ACDB) is a web service and client library designed to provide easy access to data about animal cultural behaviors. The database includes descriptions of behaviors from various species, covering aspects such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
 
-## Features
+## Quick Start
 
-### Backend Web Service
-- RESTful API built with Flask
-- SQLite database integration
-- CRUD operations for species, groups, behaviors, and sources
-- Advanced querying and data aggregation capabilities
-- Statistical analysis endpoints
+### Option 1: Automated Installation (Unix/Mac)
+```bash
+# Clone the repository
+git clone https://github.com/carlo/acdb.git
+cd acdb
 
-### Client Library
-- Easy-to-use Python interface to the ACDB API
-- Data visualization tools using matplotlib and seaborn
-- Comprehensive data analysis methods
-- Type hints for better IDE support
+# Run the installation script
+chmod +x install.sh
+./install.sh
+```
 
-## Installation
+The server will start automatically at http://localhost:8000
 
-### Backend
-
+### Option 2: Manual Installation
 1. Clone the repository:
 ```bash
 git clone https://github.com/carlo/acdb.git
@@ -38,22 +35,28 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-4. Run the Flask application:
+4. Initialize the database:
 ```bash
-python -m acdb.backend.app
+python init_db.py
 ```
 
-### Client Library
-
-Install the client library using pip:
+5. Start the server:
 ```bash
-pip install acdb-client
+python run.py
 ```
 
-## Usage
+## Accessing the Database
 
-### Using the Client Library
+### 1. Web Interface
+- Open http://localhost:8000 in your browser
+- Search and browse behaviors
+- View statistics and visualizations
 
+### 2. API Documentation
+- Interactive API documentation: http://localhost:8000/docs
+- Test API endpoints directly through the Swagger UI
+
+### 3. Python Client Library
 ```python
 from acdb_client.client import ACDBClient
 
@@ -72,25 +75,38 @@ results = client.search_behaviors("foraging")
 # Create visualizations
 client.plot_species_by_class()
 client.plot_behavior_timeline()
-client.plot_transmission_types()
-client.plot_group_size_distribution()
 ```
 
-### API Endpoints
+## Features
 
-#### Species
+### Backend Web Service
+- RESTful API built with Flask
+- SQLite database integration
+- CRUD operations for species, groups, behaviors, and sources
+- Advanced querying and data aggregation capabilities
+- Statistical analysis endpoints
+
+### Client Library
+- Easy-to-use Python interface to the ACDB API
+- Data visualization tools using matplotlib and seaborn
+- Comprehensive data analysis methods
+- Type hints for better IDE support
+
+## API Endpoints
+
+### Species
 - `GET /api/species/` - Get all species
 - `GET /api/species/<species_id>` - Get a specific species
 - `GET /api/species/class/<class_name>` - Get species by class
 - `GET /api/species/stats/class` - Get species distribution statistics
 
-#### Groups
+### Groups
 - `GET /api/groups/` - Get all groups
 - `GET /api/groups/<group_id>` - Get a specific group
 - `GET /api/groups/species/<species_id>` - Get groups by species
 - `GET /api/groups/stats/size` - Get group size statistics
 
-#### Behaviors
+### Behaviors
 - `GET /api/behaviors/` - Get all behaviors
 - `GET /api/behaviors/<behavior_id>` - Get a specific behavior
 - `GET /api/behaviors/group/<group_id>` - Get behaviors by group
@@ -98,11 +114,10 @@ client.plot_group_size_distribution()
 - `GET /api/behaviors/search?q=<query>` - Search behaviors
 - `GET /api/behaviors/timeline` - Get behavior timeline
 
-#### Sources
+### Sources
 - `GET /api/sources/` - Get all sources
 - `GET /api/sources/<source_id>` - Get a specific source
 - `GET /api/sources/year/<year>` - Get sources by year
-- `GET /api/sources/stats/years` - Get source year statistics
 
 ## Data Structure
 

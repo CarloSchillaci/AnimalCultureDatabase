@@ -9,9 +9,9 @@ from acdb.backend.app.db_utils import get_or_404, session_scope
 from sqlalchemy import select, func
 import logging
 
-bp = Blueprint('behaviors', __name__, url_prefix='/api/behaviors')
+bp = Blueprint('behaviors', __name__)
 
-ns = api.namespace('behaviors', description='Behavior operations', path='/api/behaviors')
+ns = api.namespace('behaviors', description='Behavior operations')
 
 # Parser for pagination and filtering
 parser = reqparse.RequestParser()

@@ -1,4 +1,13 @@
+import logging
 from acdb.backend.app import app
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=8000) 
+    # Set up logging
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    )
+    # Enable Flask debug mode
+    app.debug = True
+    # Run the app
+    app.run(host='0.0.0.0', port=8080, use_reloader=True) 

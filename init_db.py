@@ -4,7 +4,8 @@ from acdb.backend.app.models import Species, Group, Behavior, Source
 
 def init_db():
     with app.app_context():
-        # Create all tables
+        # Drop all tables and recreate them
+        db.drop_all()
         db.create_all()
 
         # Load data from CSV files

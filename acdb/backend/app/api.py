@@ -16,7 +16,8 @@ api = Api(
     version='1.0',
     description='A RESTful API for accessing and managing animal culture data. This API provides endpoints to manage species, behaviors, groups, and sources.',
     doc='/docs',
-    authorizations=authorizations
+    authorizations=authorizations,
+    prefix='/api'
 )
 
 # Define models for Swagger documentation

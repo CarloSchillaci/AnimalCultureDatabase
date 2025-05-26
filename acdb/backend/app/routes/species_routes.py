@@ -1,4 +1,4 @@
-from flask import request
+from flask import request, Blueprint
 from flask_restx import Resource
 from acdb.backend.app import db
 from acdb.backend.app.models.species import Species
@@ -6,7 +6,8 @@ from acdb.backend.app.validation import validate_species_data
 from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
 from acdb.backend.app.api import api, species_model, error_model
 
-ns = api.namespace('species', description='Species operations', path='/api/species')
+bp = Blueprint('species', __name__)
+ns = api.namespace('species', description='Species operations')
 
 @ns.route('/')
 class SpeciesList(Resource):

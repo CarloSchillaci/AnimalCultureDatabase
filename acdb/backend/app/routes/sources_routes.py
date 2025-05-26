@@ -5,11 +5,11 @@ from acdb.backend.app.validation import validate_source_data
 from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
 from flask_restx import Resource
 from acdb.backend.app.api import api, source_model, error_model
-from acdb.backend.app.db_utils import get_or_404
+from acdb.backend.app.db_utils import get_or_404, session_scope
 
 bp = Blueprint('sources', __name__, url_prefix='/api/sources')
 
-ns = api.namespace('sources', description='Source operations', path='/api/sources')
+ns = api.namespace('sources', description='Source operations', path='/sources')
 
 @ns.route('/')
 class SourceList(Resource):
@@ -18,9 +18,9 @@ class SourceList(Resource):
     def get(self):
         """Get all sources."""
         try:
-            with db.session.begin():
-                sources = db.session.execute(db.select(Source)).scalars().all()
-            return [s.to_dict() for s in sources]
+            with session_scope() as session:
+                sources = session.execute(db.select(Source)).scalars().all()
+                return [s.to_dict() for s in sources]
         except Exception as e:
             raise DatabaseError("Failed to retrieve sources") from e
 
@@ -38,9 +38,10 @@ class SourceList(Resource):
         
         try:
             source = Source(**data)
-            with db.session.begin():
-                db.session.add(source)
-            return source.to_dict(), 201
+            with session_scope() as session:
+                session.add(source)
+                session.flush()  # Flush to get the ID
+                return source.to_dict(), 201
         except Exception as e:
             raise DatabaseError("Failed to create source") from e
 
@@ -67,18 +68,19 @@ class SourceItem(Resource):
         if not request.is_json:
             raise ValidationError("Request must be JSON")
         
-        source = get_or_404(Source, source_id)
-        if not source:
-            raise NotFoundError(f"Source with ID {source_id} not found")
-        
         data = request.json
         validate_source_data(data)
         
         try:
-            with db.session.begin():
+            with session_scope() as session:
+                source = session.get(Source, source_id)
+                if not source:
+                    raise NotFoundError(f"Source with ID {source_id} not found")
+                
                 for key, value in data.items():
                     setattr(source, key, value)
-            return source.to_dict()
+                session.flush()
+                return source.to_dict()
         except Exception as e:
             raise DatabaseError("Failed to update source") from e
 
@@ -87,14 +89,13 @@ class SourceItem(Resource):
     @ns.response(404, 'Source not found', error_model)
     def delete(self, source_id):
         """Delete a source."""
-        source = get_or_404(Source, source_id)
-        if not source:
-            raise NotFoundError(f"Source with ID {source_id} not found")
-        
         try:
-            with db.session.begin():
-                db.session.delete(source)
-            return '', 204
+            with session_scope() as session:
+                source = session.get(Source, source_id)
+                if not source:
+                    raise NotFoundError(f"Source with ID {source_id} not found")
+                session.delete(source)
+                return '', 204
         except Exception as e:
             raise DatabaseError("Failed to delete source") from e
 

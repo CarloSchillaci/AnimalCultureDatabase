@@ -8,7 +8,7 @@ from acdb.backend.app.api import api, group_model, error_model
 
 bp = Blueprint('groups', __name__, url_prefix='/api/groups')
 
-ns = api.namespace('groups', description='Group operations', path='/api/groups')
+ns = api.namespace('groups', description='Group operations', path='/groups')
 
 @ns.route('/')
 class GroupList(Resource):

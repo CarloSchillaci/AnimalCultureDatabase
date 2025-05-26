@@ -1,9 +1,11 @@
 import pytest
 from acdb.backend.app import app, db
+from acdb.backend.app.models.behaviors import Behavior
+from acdb.backend.app.models.sources import Source
 import json
 import os
 
-@pytest.fixture(scope='session')
+@pytest.fixture(scope='function')
 def client():
     # Configure test database
     basedir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
@@ -19,11 +21,12 @@ def client():
         with app.app_context():
             # Create all tables
             db.create_all()
-        yield client
-        # Clean up
-        with app.app_context():
-            db.session.remove()
-            db.drop_all()
+            yield client
+            # Clean up after each test
+            db.session.query(Behavior).delete()
+            db.session.query(Source).delete()
+            db.session.commit()
+        # Clean up database file after all tests
         if os.path.exists(test_db_path):
             os.remove(test_db_path)
 
@@ -230,4 +233,104 @@ def test_delete_source(client):
 
     # Verify it's gone
     response = client.get('/api/sources/test_source_777')
-    assert response.status_code == 404 
+    assert response.status_code == 404
+
+def test_behavior_pagination(client):
+    """Test behavior pagination"""
+    # Create multiple behaviors
+    behaviors = [
+        {
+            "behavior_id": i,
+            "behavior": f"Test behavior {i}",
+            "group_id": 1,
+            "behavior_description": f"Test description {i}",
+            "behavior_source": "test_source",
+            "start_date": 2000 + i
+        } for i in range(1, 15)  # Create 14 behaviors
+    ]
+    
+    for behavior in behaviors:
+        response = client.post('/api/behaviors/', 
+                             data=json.dumps(behavior),
+                             content_type='application/json')
+        assert response.status_code == 201
+
+    # Test first page (default 10 items)
+    response = client.get('/api/behaviors/')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 10  # Default page size
+    assert response.headers['X-Total-Count'] == '14'
+    assert response.headers['X-Page'] == '1'
+    assert response.headers['X-Per-Page'] == '10'
+    assert response.headers['X-Total-Pages'] == '2'
+
+    # Test second page
+    response = client.get('/api/behaviors/?page=2')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 4  # Remaining items
+
+    # Test custom page size
+    response = client.get('/api/behaviors/?per_page=5')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 5
+    assert response.headers['X-Total-Pages'] == '3'
+
+def test_behavior_filtering(client):
+    """Test behavior filtering"""
+    # Create behaviors with different types and dates
+    behaviors = [
+        {
+            "behavior_id": 101,
+            "behavior": "Tool use behavior",
+            "group_id": 1,
+            "behavior_description": "Using tools",
+            "behavior_source": "test_source",
+            "start_date": 2000
+        },
+        {
+            "behavior_id": 102,
+            "behavior": "Social behavior",
+            "group_id": 1,
+            "behavior_description": "Social interaction",
+            "behavior_source": "test_source",
+            "start_date": 2010
+        },
+        {
+            "behavior_id": 103,
+            "behavior": "Tool use advanced",
+            "group_id": 1,
+            "behavior_description": "Advanced tool usage",
+            "behavior_source": "test_source",
+            "start_date": 2020
+        }
+    ]
+    
+    for behavior in behaviors:
+        response = client.post('/api/behaviors/', 
+                             data=json.dumps(behavior),
+                             content_type='application/json')
+        assert response.status_code == 201
+
+    # Test filtering by behavior type
+    response = client.get('/api/behaviors/?behavior_type=tool')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 2
+    assert all('tool' in b['behavior'].lower() for b in data)
+
+    # Test filtering by date range
+    response = client.get('/api/behaviors/?start_date_from=2010&start_date_to=2020')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 2
+    assert all(2010 <= b['start_date'] <= 2020 for b in data)
+
+    # Test combined filtering
+    response = client.get('/api/behaviors/?behavior_type=tool&start_date_from=2015')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 1
+    assert data[0]['behavior_id'] == 103 
