@@ -1,81 +1,127 @@
-# Zoo Animal Behavior Monitoring
+# Animal Culture Database (ACDB)
 
-## Description
-The Animal Culture Database (ACDB) is an open-access resource designed to document and analyze animal cultural behaviors. The database includes descriptions of 128 behaviors from 61 species, covering a range of behaviors such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
+The Animal Culture Database (ACDB) is a web service and client library designed to provide easy access to data about animal cultural behaviors. The database includes descriptions of behaviors from various species, covering aspects such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
 
-This web service allows researchers, educators, and conservationists to easily interact with data related to animal culture and social learning. The application includes a backend developed with Flask, which interacts with a relational database to store and retrieve information on animal behaviors. It also features a client library in Python that can be used to query the database and generate visualizations of the data.
+## Features
 
-## Features: 
+### Backend Web Service
+- RESTful API built with Flask
+- SQLite database integration
+- CRUD operations for species, groups, behaviors, and sources
+- Advanced querying and data aggregation capabilities
+- Statistical analysis endpoints
 
-    Provides APIs for managing species, groups, and behaviors
-
-    Allows for querying and aggregation of behavioral data
-
-    Generates statistical insights and visualizations
-
-    Integration with an SQLite-based database
-
-    Uses a Python client to interact with the web service and create graphs
-
-
-
-## Dataset:
-
-The dataset used in the project comes from The Animal Culture Database (ACDB), which includes:
-
-    Species Table: Contains taxonomic data and social structure information for each species.
-
-    Groups Table: Includes data about specific groups of animals, such as location and group size.
-
-    Behaviors Table: Details of the behaviors including transmission and impact from human activity.
-
-    Sources Table: Contains references to the primary sources for each record in the dataset.
-
-You can access the full dataset through the following links:
-
-    https://datadiversitylab.github.io/ACDB/
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Client Library
+- Easy-to-use Python interface to the ACDB API
+- Data visualization tools using matplotlib and seaborn
+- Comprehensive data analysis methods
+- Type hints for better IDE support
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+### Backend
+
+1. Clone the repository:
+```bash
+git clone https://github.com/carlo/acdb.git
+cd acdb
+```
+
+2. Create a virtual environment and activate it:
+```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
+3. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
+
+4. Run the Flask application:
+```bash
+python -m acdb.backend.app
+```
+
+### Client Library
+
+Install the client library using pip:
+```bash
+pip install acdb-client
+```
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-For help, please open an issue on the GitLab repository or contact us via email
+### Using the Client Library
 
-## Roadmap
-Version 1.0.0:
+```python
+from acdb_client.client import ACDBClient
 
-    Initial release with behavior tracking and reporting features
+# Initialize the client
+client = ACDBClient()
 
-Version 1.1.0:
+# Get all species
+species = client.get_all_species()
 
-     Addition of machine learning models for behavior prediction
+# Get behaviors for a specific group
+behaviors = client.get_behaviors_by_group(group_id=1)
 
-Version 1.2.0
+# Search for behaviors
+results = client.search_behaviors("foraging")
 
-     Expand dataset with more species and additional behavior types
+# Create visualizations
+client.plot_species_by_class()
+client.plot_behavior_timeline()
+client.plot_transmission_types()
+client.plot_group_size_distribution()
+```
+
+### API Endpoints
+
+#### Species
+- `GET /api/species/` - Get all species
+- `GET /api/species/<species_id>` - Get a specific species
+- `GET /api/species/class/<class_name>` - Get species by class
+- `GET /api/species/stats/class` - Get species distribution statistics
+
+#### Groups
+- `GET /api/groups/` - Get all groups
+- `GET /api/groups/<group_id>` - Get a specific group
+- `GET /api/groups/species/<species_id>` - Get groups by species
+- `GET /api/groups/stats/size` - Get group size statistics
+
+#### Behaviors
+- `GET /api/behaviors/` - Get all behaviors
+- `GET /api/behaviors/<behavior_id>` - Get a specific behavior
+- `GET /api/behaviors/group/<group_id>` - Get behaviors by group
+- `GET /api/behaviors/stats/transmission` - Get behavior transmission statistics
+- `GET /api/behaviors/search?q=<query>` - Search behaviors
+- `GET /api/behaviors/timeline` - Get behavior timeline
+
+#### Sources
+- `GET /api/sources/` - Get all sources
+- `GET /api/sources/<source_id>` - Get a specific source
+- `GET /api/sources/year/<year>` - Get sources by year
+- `GET /api/sources/stats/years` - Get source year statistics
+
+## Data Structure
+
+The database consists of four main tables:
+
+1. **Species**: Contains taxonomic data and social structure information
+2. **Groups**: Information about specific groups of animals
+3. **Behaviors**: Details about cultural behaviors and their transmission
+4. **Sources**: References to primary sources
 
 ## Contributing
-We welcome contributions! If you would like to contribute to the project, feel free to fork the repository, submit a pull request, or create an issue.
 
-## Authors and acknowledgment
-Project author:
-Carlo Schillaci
-
-A thank you for the authors of the dataset:
-
-Basava, Kiran Chetana; Alam, Md Nafis Ul; Martinet, Kristen; Roberts, Liam; Cherry, Paige; Garcia-Verdugo, Hector; et al. (2025). The Animal Culture Database (ACDB) v1.0.0 data and code. University of Arizona Research Data Repository. Dataset. https://doi.org/10.25422/azu.data.28850996.v1
+We welcome contributions! Please feel free to submit a Pull Request.
 
 ## License
-This project is licensed under the MIT License.
 
-## Project status
-Development is ongoing, and we are open to contributions.
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Acknowledgments
+
+Thanks to the authors of the original dataset:
+Basava, Kiran Chetana; Alam, Md Nafis Ul; Martinet, Kristen; Roberts, Liam; Cherry, Paige; Garcia-Verdugo, Hector; et al. (2025). The Animal Culture Database (ACDB) v1.0.0 data and code. University of Arizona Research Data Repository. Dataset. https://doi.org/10.25422/azu.data.28850996.v1
