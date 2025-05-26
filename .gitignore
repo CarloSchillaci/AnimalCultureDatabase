@@ -80,4 +80,8 @@ coverage.xml
 *.gif
 
 # Misc
-*.log 
+*.log
+
+# Generated output files
+behavior_catalog.txt
+behavior_map.html 

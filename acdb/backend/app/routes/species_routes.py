@@ -42,8 +42,8 @@ class SpeciesList(Resource):
             db.session.rollback()
             raise DatabaseError("Failed to create species") from e
 
-@ns.route('/<species_id>')
-@ns.param('species_id', 'The species identifier')
+@ns.route('/<int:species_id>')
+@ns.param('species_id', 'The species identifier (numeric)')
 class SpeciesItem(Resource):
     @ns.doc('get_species')
     @ns.marshal_with(species_model)
@@ -98,6 +98,19 @@ class SpeciesItem(Resource):
             db.session.rollback()
             raise DatabaseError("Failed to delete species") from e
 
+@ns.route('/canonical/<canonical_id>')
+@ns.param('canonical_id', 'The canonical species identifier (e.g. Berardius_bairdii)')
+class SpeciesByCanonicalID(Resource):
+    @ns.doc('get_species_by_canonical_id')
+    @ns.marshal_with(species_model)
+    @ns.response(404, 'Species not found', error_model)
+    def get(self, canonical_id):
+        """Get a specific species by its canonical ID."""
+        species = Species.query.filter_by(canonical_id=canonical_id).first()
+        if not species:
+            raise NotFoundError(f"Species with canonical ID {canonical_id} not found")
+        return species.to_dict()
+
 @ns.route('/class/<class_name>')
 @ns.param('class_name', 'The taxonomic class name')
 class SpeciesByClass(Resource):
@@ -132,7 +145,7 @@ class ClassStats(Resource):
         try:
             stats = db.session.query(
                 Species.Class,
-                db.func.count(Species.species_id).label('count')
+                db.func.count(Species.id).label('count')
             ).group_by(Species.Class).all()
             
             return {stat[0]: stat[1] for stat in stats}

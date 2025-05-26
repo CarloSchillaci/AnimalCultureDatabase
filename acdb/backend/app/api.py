@@ -22,9 +22,14 @@ api = Api(
 
 # Define models for Swagger documentation
 species_model = api.model('Species', {
-    'species_id': fields.String(
+    'id': fields.Integer(
         required=True, 
-        description='Unique identifier for the species (typically genus_species format)',
+        description='Numeric identifier for the species',
+        example=1
+    ),
+    'canonical_id': fields.String(
+        required=True, 
+        description='Canonical identifier for the species (typically genus_species format)',
         example='Pan_troglodytes'
     ),
     'common_name': fields.String(
@@ -239,24 +244,69 @@ group_model = api.model('Group', {
         description='Unique identifier for the group',
         example=1
     ),
-    'species_id': fields.String(
+    'species_id': fields.Integer(
         required=True,
-        description='Species ID this group belongs to',
+        description='Numeric Species ID this group belongs to (FK to species.id)',
+        example=1
+    ),
+    'canonical_species_id': fields.String(
+        required=True, 
+        description='Canonical species identifier (e.g. Pan_troglodytes)',
         example='Pan_troglodytes'
     ),
-    'name': fields.String(
-        required=True,
-        description='Name or identifier of the group',
-        example='Gombe'
-    ),
-    'location': fields.String(
+    'group_name': fields.String(
         required=False,
-        description='Geographic location of the group',
-        example='Gombe National Park, Tanzania'
+        description='Name of the group',
+        example='Kasekela Community'
     ),
-    'study_period': fields.String(
+    'group_level': fields.Integer(
         required=False,
-        description='Time period of study',
-        example='1960-present'
+        description='Level of the group in a hierarchy',
+        example=1
+    ),
+    'group_above': fields.String(
+        required=False,
+        description='ID of the parent group in a hierarchy',
+        example='Gombe_Main'
+    ),
+    'size': fields.Integer(
+        required=False,
+        description='Size of the group (number of individuals)',
+        example=50
+    ),
+    'size_evidence': fields.String(
+        required=False,
+        description='Evidence for group size',
+        example='Direct observation'
+    ),
+    'size_date': fields.Integer(
+        required=False,
+        description='Date when group size was recorded (year)',
+        example=2020
+    ),
+    'size_source': fields.String(
+        required=False,
+        description='Source for group size information',
+        example='goodall2020'
+    ),
+    'location_evidence': fields.String(
+        required=False,
+        description='Evidence for group location',
+        example='GPS tracking'
+    ),
+    'location_source': fields.String(
+        required=False,
+        description='Source for group location information',
+        example='wilson2021'
+    ),
+    'lat': fields.Float(
+        required=False,
+        description='Latitude of the group location',
+        example=-4.6669
+    ),
+    'long': fields.Float(
+        required=False,
+        description='Longitude of the group location',
+        example=29.6299
     )
 }) 

@@ -6,10 +6,20 @@
   <component name="ChangeListManager">
     <list default="true" id="e13ed070-f868-4027-b555-5ca61a301b4d" name="Changes" comment="feat(models): define ACDB data models for Species, Groups, Behaviors, and Sources&#10;&#10;- Created SQLAlchemy models matching the official ACDB database schema&#10;- Added base model for shared serialization logic&#10;- Configured __init__.py to enable modular imports of all models&#10;- Prepared models to reflect full foreign key relationships">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Pipfile" beforeDir="false" afterPath="$PROJECT_DIR$/Pipfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/backend/app/api.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/backend/app/api.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/backend/app/models/groups.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/backend/app/models/groups.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/backend/app/models/species.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/backend/app/models/species.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/backend/app/routes/species_routes.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/backend/app/routes/species_routes.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/backend/app/validation.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/backend/app/validation.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/PKG-INFO" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/PKG-INFO" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/SOURCES.txt" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/SOURCES.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/top_level.txt" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/client/acdb_client.egg-info/top_level.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/acdb/client/acdb_client/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb/client/acdb_client/client.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/data/acdb.sqlite" beforeDir="false" afterPath="$PROJECT_DIR$/data/acdb.sqlite" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/examples/demo.py" beforeDir="false" afterPath="$PROJECT_DIR$/examples/demo.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/init_db.py" beforeDir="false" afterPath="$PROJECT_DIR$/init_db.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -196,7 +206,7 @@
       <workItem from="1748129146858" duration="211000" />
       <workItem from="1748129365593" duration="23627000" />
       <workItem from="1748210394056" duration="4284000" />
-      <workItem from="1748259121660" duration="5980000" />
+      <workItem from="1748259121660" duration="9017000" />
     </task>
     <task id="LOCAL-00001" summary="feat(models): define ACDB data models for Species, Groups, Behaviors, and Sources&#10;&#10;- Created SQLAlchemy models matching the official ACDB database schema&#10;- Added base model for shared serialization logic&#10;- Configured __init__.py to enable modular imports of all models&#10;- Prepared models to reflect full foreign key relationships">
       <option name="closed" value="true" />

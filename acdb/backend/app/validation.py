@@ -3,15 +3,15 @@ from .errors import ValidationError
 
 def validate_species_data(data: Dict[str, Any]) -> None:
     """Validate species data."""
-    required_fields = ['species_id', 'common_name', 'canonicalName']
+    required_fields = ['canonical_id', 'common_name', 'canonicalName']
     validate_required_fields(data, required_fields)
     
     # Validate data types
     if not isinstance(data.get('GBIF'), (int, type(None))):
         raise ValidationError("GBIF must be an integer or null")
     
-    if not isinstance(data.get('species_id'), str):
-        raise ValidationError("species_id must be a string")
+    if not isinstance(data.get('canonical_id'), str):
+        raise ValidationError("canonical_id must be a string")
 
 def validate_group_data(data: Dict[str, Any]) -> None:
     """Validate group data."""
@@ -50,10 +50,7 @@ def validate_source_data(data: Dict[str, Any]) -> None:
         raise ValidationError("year must be an integer or null")
 
 def validate_required_fields(data: Dict[str, Any], required_fields: List[str]) -> None:
-    """Validate that all required fields are present in the data."""
+    """Validate that all required fields are present."""
     missing_fields = [field for field in required_fields if field not in data]
     if missing_fields:
-        raise ValidationError(
-            f"Missing required fields: {', '.join(missing_fields)}",
-            payload={'missing_fields': missing_fields}
-        ) 
+        raise ValidationError(f"Missing required fields: {', '.join(missing_fields)}") 

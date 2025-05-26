@@ -3,7 +3,8 @@ from acdb.backend.app import db
 class Species(db.Model):
     __tablename__ = 'species'
 
-    species_id = db.Column(db.String, primary_key=True)
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    canonical_id = db.Column(db.String, unique=True)  # Store the old string ID here
     common_name = db.Column(db.String)
     GBIF = db.Column(db.Integer)
     canonicalName = db.Column(db.String)
@@ -22,7 +23,8 @@ class Species(db.Model):
 
     def to_dict(self):
         return {
-            'species_id': self.species_id,
+            'id': self.id,
+            'canonical_id': self.canonical_id,
             'common_name': self.common_name,
             'GBIF': self.GBIF,
             'canonicalName': self.canonicalName,

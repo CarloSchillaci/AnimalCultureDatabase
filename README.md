@@ -11,14 +11,18 @@ git clone https://github.com/carlo/acdb.git
 cd acdb
 ```
 
-2. Install dependencies and create virtual environment:
+2. Create and activate virtual environment:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+```
+
+3. Install dependencies:
+```bash
 pip install -e .
 ```
 
-3. Initialize and start the application:
+4. Start the application (includes database initialization):
 ```bash
 ./start.sh
 ```
@@ -79,9 +83,18 @@ behaviors = client.get_behaviors_by_group(group_id=1)
 # Search for behaviors
 results = client.search_behaviors("foraging")
 
-# Create visualizations
-client.plot_species_by_class()
-client.plot_behavior_timeline()
+# Basic visualizations
+client.plot_class_distribution()  # Distribution of species across classes
+client.plot_species_by_class_pie()  # Pie chart view of species distribution
+
+# Advanced visualizations
+client.plot_behavior_heatmap()  # Heatmap of behaviors and transmission types
+client.plot_behavior_timeline()  # Timeline of behavior observations
+client.plot_behavior_trends()  # Multiple behavior trends in one figure
+
+# Analysis
+patterns = client.analyze_behavior_patterns()  # Get detailed behavior analysis
+client.generate_summary_report()  # Generate comprehensive report with visualizations
 ```
 
 ## Features
@@ -95,8 +108,16 @@ client.plot_behavior_timeline()
 
 ### Client Library
 - Easy-to-use Python interface to the ACDB API
-- Data visualization tools using matplotlib and seaborn
-- Comprehensive data analysis methods
+- Data visualization tools using matplotlib and seaborn:
+  - `plot_class_distribution()`: Bar plot of species across classes
+  - `plot_species_by_class_pie()`: Pie chart of species distribution
+  - `plot_behavior_heatmap()`: Heatmap of behaviors across species and transmission types
+  - `plot_behavior_timeline()`: Timeline of behavior observations
+  - `plot_behavior_trends()`: Multiple behavior-related trends in a single figure
+  - `plot_transmission_types()`: Distribution of transmission types
+- Comprehensive data analysis methods:
+  - `analyze_behavior_patterns()`: Detailed analysis of behavioral patterns
+  - `generate_summary_report()`: Comprehensive database summary with visualizations
 - Type hints for better IDE support
 
 ## API Endpoints

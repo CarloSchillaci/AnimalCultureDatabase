@@ -1,8 +1,7 @@
+README.md
 setup.py
-acdb_client/client.py
-acdb_client.egg-info/PKG-INFO
-acdb_client.egg-info/SOURCES.txt
-acdb_client.egg-info/dependency_links.txt
-acdb_client.egg-info/requires.txt
-acdb_client.egg-info/top_level.txt
-tests/test_client.py
+acdb/client/acdb_client.egg-info/PKG-INFO
+acdb/client/acdb_client.egg-info/SOURCES.txt
+acdb/client/acdb_client.egg-info/dependency_links.txt
+acdb/client/acdb_client.egg-info/requires.txt
+acdb/client/acdb_client.egg-info/top_level.txt
