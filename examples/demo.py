@@ -2,7 +2,7 @@ from acdb_client.client import ACDBClient
 
 def main():
     # Initialize the client
-    client = ACDBClient()
+    client = ACDBClient(base_url="http://localhost:5000/api")
     
     # Get and print some basic statistics
     print("Species Statistics:")
@@ -22,7 +22,7 @@ def main():
     print("All Groups:")
     groups = client.get_all_groups()
     for g in groups:
-        print(f"Group {g['group_id']}: {g['group_name']} - Size: {g['size']}")
+        print(f"Group {g.get('group_id', 'N/A')}: Size: {g.get('size', 'N/A')}")
     print()
     
     # Get and print all behaviors
