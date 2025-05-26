@@ -4,56 +4,63 @@ The Animal Culture Database (ACDB) is a web service and client library designed 
 
 ## Quick Start
 
-### Option 1: Automated Installation (Unix/Mac)
-```bash
-# Clone the repository
-git clone https://github.com/carlo/acdb.git
-cd acdb
-
-# Run the installation script
-chmod +x install.sh
-./install.sh
-```
-
-The server will start automatically at http://localhost:8000
-
-### Option 2: Manual Installation
+### Installation
 1. Clone the repository:
 ```bash
 git clone https://github.com/carlo/acdb.git
 cd acdb
 ```
 
-2. Create a virtual environment and activate it:
+2. Install dependencies and create virtual environment:
 ```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -e .
 ```
 
-3. Install dependencies:
+3. Initialize and start the application:
 ```bash
-pip install -r requirements.txt
+./start.sh
 ```
 
-4. Initialize the database:
+The server will start at http://localhost:5000
+
+## Troubleshooting
+
+### Port in Use
+If you see "Address already in use" error when starting the server:
+
+1. Use the start script which automatically handles process cleanup:
 ```bash
-python init_db.py
+./start.sh
 ```
 
-5. Start the server:
+2. Or manually:
+   - Kill Python processes: `pkill -f python`
+   - Kill processes on port 5000: `lsof -ti:5000 | xargs kill -9`
+   - On macOS, if port 5000 is in use by AirPlay:
+     - Disable AirPlay Receiver in System Preferences -> General -> AirDrop & Handoff
+
+### Virtual Environment
+Always use the `.venv` virtual environment:
 ```bash
+# Activate the virtual environment
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Run commands
 python run.py
+python examples/demo.py
 ```
 
 ## Accessing the Database
 
 ### 1. Web Interface
-- Open http://localhost:8000 in your browser
+- Open http://localhost:5000 in your browser
 - Search and browse behaviors
 - View statistics and visualizations
 
 ### 2. API Documentation
-- Interactive API documentation: http://localhost:8000/docs
+- Interactive API documentation: http://localhost:5000/docs
 - Test API endpoints directly through the Swagger UI
 
 ### 3. Python Client Library
