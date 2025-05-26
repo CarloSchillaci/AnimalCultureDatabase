@@ -3,80 +3,101 @@ from acdb.backend.app import db
 from acdb.backend.app.models.behaviors import Behavior
 from acdb.backend.app.validation import validate_behavior_data
 from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
+from flask_restx import Resource
+from acdb.backend.app.api import api, behavior_model, error_model
 
 bp = Blueprint('behaviors', __name__, url_prefix='/api/behaviors')
 
-@bp.route('/', methods=['GET'])
-def get_all_behaviors():
-    """Get all behaviors."""
-    try:
-        behaviors = Behavior.query.all()
-        return jsonify([b.to_dict() for b in behaviors])
-    except Exception as e:
-        raise DatabaseError("Failed to retrieve behaviors") from e
+ns = api.namespace('behaviors', description='Behavior operations', path='/api/behaviors')
 
-@bp.route('/<int:behavior_id>', methods=['GET'])
-def get_behavior(behavior_id):
-    """Get a specific behavior by ID."""
-    behavior = Behavior.query.get(behavior_id)
-    if not behavior:
-        raise NotFoundError(f"Behavior with ID {behavior_id} not found")
-    return jsonify(behavior.to_dict())
+@ns.route('/')
+class BehaviorList(Resource):
+    @ns.doc('list_behaviors')
+    @ns.marshal_list_with(behavior_model)
+    def get(self):
+        """Get all behaviors."""
+        try:
+            behaviors = Behavior.query.all()
+            return [b.to_dict() for b in behaviors]
+        except Exception as e:
+            raise DatabaseError("Failed to retrieve behaviors") from e
 
-@bp.route('/', methods=['POST'])
-def create_behavior():
-    """Create a new behavior."""
-    if not request.is_json:
-        raise ValidationError("Request must be JSON")
-    
-    data = request.json
-    validate_behavior_data(data)
-    
-    try:
-        behavior = Behavior(**data)
-        db.session.add(behavior)
-        db.session.commit()
-        return jsonify(behavior.to_dict()), 201
-    except Exception as e:
-        db.session.rollback()
-        raise DatabaseError("Failed to create behavior") from e
+    @ns.doc('create_behavior')
+    @ns.expect(behavior_model)
+    @ns.marshal_with(behavior_model, code=201)
+    @ns.response(400, 'Validation Error', error_model)
+    def post(self):
+        """Create a new behavior."""
+        if not request.is_json:
+            raise ValidationError("Request must be JSON")
+        
+        data = request.json
+        validate_behavior_data(data)
+        
+        try:
+            behavior = Behavior(**data)
+            db.session.add(behavior)
+            db.session.commit()
+            return behavior.to_dict(), 201
+        except Exception as e:
+            db.session.rollback()
+            raise DatabaseError("Failed to create behavior") from e
 
-@bp.route('/<int:behavior_id>', methods=['PUT'])
-def update_behavior(behavior_id):
-    """Update a behavior."""
-    if not request.is_json:
-        raise ValidationError("Request must be JSON")
-    
-    behavior = Behavior.query.get(behavior_id)
-    if not behavior:
-        raise NotFoundError(f"Behavior with ID {behavior_id} not found")
-    
-    data = request.json
-    validate_behavior_data(data)
-    
-    try:
-        for key, value in data.items():
-            setattr(behavior, key, value)
-        db.session.commit()
-        return jsonify(behavior.to_dict())
-    except Exception as e:
-        db.session.rollback()
-        raise DatabaseError("Failed to update behavior") from e
+@ns.route('/<int:behavior_id>')
+@ns.param('behavior_id', 'The behavior identifier')
+class BehaviorItem(Resource):
+    @ns.doc('get_behavior')
+    @ns.marshal_with(behavior_model)
+    @ns.response(404, 'Behavior not found', error_model)
+    def get(self, behavior_id):
+        """Get a specific behavior by ID."""
+        behavior = Behavior.query.get(behavior_id)
+        if not behavior:
+            raise NotFoundError(f"Behavior with ID {behavior_id} not found")
+        return behavior.to_dict()
 
-@bp.route('/<int:behavior_id>', methods=['DELETE'])
-def delete_behavior(behavior_id):
-    """Delete a behavior."""
-    behavior = Behavior.query.get(behavior_id)
-    if not behavior:
-        raise NotFoundError(f"Behavior with ID {behavior_id} not found")
-    
-    try:
-        db.session.delete(behavior)
-        db.session.commit()
-        return '', 204
-    except Exception as e:
-        db.session.rollback()
-        raise DatabaseError("Failed to delete behavior") from e
+    @ns.doc('update_behavior')
+    @ns.expect(behavior_model)
+    @ns.marshal_with(behavior_model)
+    @ns.response(404, 'Behavior not found', error_model)
+    @ns.response(400, 'Validation Error', error_model)
+    def put(self, behavior_id):
+        """Update a behavior."""
+        if not request.is_json:
+            raise ValidationError("Request must be JSON")
+        
+        behavior = Behavior.query.get(behavior_id)
+        if not behavior:
+            raise NotFoundError(f"Behavior with ID {behavior_id} not found")
+        
+        data = request.json
+        validate_behavior_data(data)
+        
+        try:
+            for key, value in data.items():
+                setattr(behavior, key, value)
+            db.session.commit()
+            return behavior.to_dict()
+        except Exception as e:
+            db.session.rollback()
+            raise DatabaseError("Failed to update behavior") from e
+
+    @ns.doc('delete_behavior')
+    @ns.response(204, 'Behavior deleted')
+    @ns.response(404, 'Behavior not found', error_model)
+    def delete(self, behavior_id):
+        """Delete a behavior."""
+        behavior = Behavior.query.get(behavior_id)
+        if not behavior:
+            raise NotFoundError(f"Behavior with ID {behavior_id} not found")
+        
+        try:
+            db.session.delete(behavior)
+            db.session.commit()
+            return '', 204
+        except Exception as e:
+            db.session.rollback()
+            raise DatabaseError("Failed to delete behavior") from e
 
 @bp.route('/group/<int:group_id>', methods=['GET'])
 def get_behaviors_by_group(group_id):
@@ -166,4 +187,17 @@ def get_behavior_timeline():
     return jsonify([{
         'year': entry[0],
         'count': entry[1]
-    } for entry in timeline]) 
+    } for entry in timeline])
+
+@ns.route('/species/<species_id>')
+@ns.param('species_id', 'The species identifier')
+class BehaviorsBySpecies(Resource):
+    @ns.doc('get_behaviors_by_species')
+    @ns.marshal_list_with(behavior_model)
+    def get(self, species_id):
+        """Get all behaviors for a specific species."""
+        try:
+            behaviors = Behavior.query.filter_by(species_id=species_id).all()
+            return [b.to_dict() for b in behaviors]
+        except Exception as e:
+            raise DatabaseError(f"Failed to retrieve behaviors for species {species_id}") from e 
