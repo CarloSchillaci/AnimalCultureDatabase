@@ -26,6 +26,10 @@ from acdb.backend.app.models import Species, Group, Behavior, Source
 # Import routes after models
 from acdb.backend.app.routes import species_routes, groups_routes, behaviors_routes, sources_routes
 
+# Register error handlers
+from acdb.backend.app.errors import register_error_handlers
+register_error_handlers(app)
+
 # Register blueprints
 app.register_blueprint(species_routes.bp)
 app.register_blueprint(groups_routes.bp)
