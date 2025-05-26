@@ -52,6 +52,26 @@ def test_create_behavior(client):
     assert data['behavior_id'] == 999
     assert data['behavior'] == "Test behavior"
 
+def test_create_behavior_invalid_data(client):
+    """Test creating a behavior with missing required fields"""
+    test_behavior = {
+        "behavior_description": "Test description",
+        "behavior_source": "test_source"
+    }
+    response = client.post('/api/behaviors/', 
+                         data=json.dumps(test_behavior),
+                         content_type='application/json')
+    assert response.status_code == 400
+    data = json.loads(response.data)
+    assert 'message' in data
+
+def test_get_behavior_not_found(client):
+    """Test getting a non-existent behavior"""
+    response = client.get('/api/behaviors/99999')
+    assert response.status_code == 404
+    data = json.loads(response.data)
+    assert 'message' in data
+
 def test_get_groups(client):
     """Test getting all groups"""
     response = client.get('/api/groups/')
@@ -82,4 +102,24 @@ def test_create_source(client):
     assert response.status_code == 201
     data = json.loads(response.data)
     assert data['source_id'] == "test_source_999"
-    assert data['title'] == "Test Source" 
+    assert data['title'] == "Test Source"
+
+def test_create_source_invalid_data(client):
+    """Test creating a source with missing required fields"""
+    test_source = {
+        "title": "Test Source",
+        "year": 2024
+    }
+    response = client.post('/api/sources/', 
+                         data=json.dumps(test_source),
+                         content_type='application/json')
+    assert response.status_code == 400
+    data = json.loads(response.data)
+    assert 'message' in data
+
+def test_get_source_not_found(client):
+    """Test getting a non-existent source"""
+    response = client.get('/api/sources/nonexistent')
+    assert response.status_code == 404
+    data = json.loads(response.data)
+    assert 'message' in data 
