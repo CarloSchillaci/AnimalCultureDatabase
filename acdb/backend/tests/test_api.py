@@ -122,4 +122,112 @@ def test_get_source_not_found(client):
     response = client.get('/api/sources/nonexistent')
     assert response.status_code == 404
     data = json.loads(response.data)
-    assert 'message' in data 
+    assert 'message' in data
+
+def test_update_behavior(client):
+    """Test updating a behavior"""
+    # First create a behavior
+    test_behavior = {
+        "behavior_id": 888,
+        "behavior": "Original behavior",
+        "group_id": 1,
+        "behavior_description": "Original description",
+        "behavior_source": "test_source"
+    }
+    response = client.post('/api/behaviors/', 
+                         data=json.dumps(test_behavior),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    # Now update it
+    updated_data = {
+        "behavior_id": 888,
+        "behavior": "Updated behavior",
+        "group_id": 1,
+        "behavior_description": "Updated description",
+        "behavior_source": "test_source"
+    }
+    response = client.put('/api/behaviors/888', 
+                        data=json.dumps(updated_data),
+                        content_type='application/json')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['behavior'] == "Updated behavior"
+    assert data['behavior_description'] == "Updated description"
+
+def test_delete_behavior(client):
+    """Test deleting a behavior"""
+    # First create a behavior
+    test_behavior = {
+        "behavior_id": 777,
+        "behavior": "Test behavior",
+        "group_id": 1,
+        "behavior_description": "Test description",
+        "behavior_source": "test_source"
+    }
+    response = client.post('/api/behaviors/', 
+                         data=json.dumps(test_behavior),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    # Now delete it
+    response = client.delete('/api/behaviors/777')
+    assert response.status_code == 204
+
+    # Verify it's gone
+    response = client.get('/api/behaviors/777')
+    assert response.status_code == 404
+
+def test_update_source(client):
+    """Test updating a source"""
+    # First create a source
+    test_source = {
+        "source_id": "test_source_888",
+        "title": "Original Title",
+        "authors": "Original Author",
+        "year": 2024,
+        "doi": "10.1234/test888"
+    }
+    response = client.post('/api/sources/', 
+                         data=json.dumps(test_source),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    # Now update it
+    updated_data = {
+        "source_id": "test_source_888",
+        "title": "Updated Title",
+        "authors": "Updated Author",
+        "year": 2024,
+        "doi": "10.1234/test888"
+    }
+    response = client.put('/api/sources/test_source_888', 
+                        data=json.dumps(updated_data),
+                        content_type='application/json')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert data['title'] == "Updated Title"
+    assert data['authors'] == "Updated Author"
+
+def test_delete_source(client):
+    """Test deleting a source"""
+    # First create a source
+    test_source = {
+        "source_id": "test_source_777",
+        "title": "Test Source",
+        "authors": "Test Author",
+        "year": 2024,
+        "doi": "10.1234/test777"
+    }
+    response = client.post('/api/sources/', 
+                         data=json.dumps(test_source),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    # Now delete it
+    response = client.delete('/api/sources/test_source_777')
+    assert response.status_code == 204
+
+    # Verify it's gone
+    response = client.get('/api/sources/test_source_777')
+    assert response.status_code == 404 

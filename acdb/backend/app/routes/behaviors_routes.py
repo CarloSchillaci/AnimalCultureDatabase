@@ -5,6 +5,7 @@ from acdb.backend.app.validation import validate_behavior_data
 from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
 from flask_restx import Resource
 from acdb.backend.app.api import api, behavior_model, error_model
+from acdb.backend.app.db_utils import get_or_404
 
 bp = Blueprint('behaviors', __name__, url_prefix='/api/behaviors')
 
@@ -17,7 +18,8 @@ class BehaviorList(Resource):
     def get(self):
         """Get all behaviors."""
         try:
-            behaviors = Behavior.query.all()
+            with db.session.begin():
+                behaviors = db.session.execute(db.select(Behavior)).scalars().all()
             return [b.to_dict() for b in behaviors]
         except Exception as e:
             raise DatabaseError("Failed to retrieve behaviors") from e
@@ -36,11 +38,10 @@ class BehaviorList(Resource):
         
         try:
             behavior = Behavior(**data)
-            db.session.add(behavior)
-            db.session.commit()
+            with db.session.begin():
+                db.session.add(behavior)
             return behavior.to_dict(), 201
         except Exception as e:
-            db.session.rollback()
             raise DatabaseError("Failed to create behavior") from e
 
 @ns.route('/<int:behavior_id>')
@@ -51,7 +52,7 @@ class BehaviorItem(Resource):
     @ns.response(404, 'Behavior not found', error_model)
     def get(self, behavior_id):
         """Get a specific behavior by ID."""
-        behavior = Behavior.query.get(behavior_id)
+        behavior = get_or_404(Behavior, behavior_id)
         if not behavior:
             raise NotFoundError(f"Behavior with ID {behavior_id} not found")
         return behavior.to_dict()
@@ -66,7 +67,7 @@ class BehaviorItem(Resource):
         if not request.is_json:
             raise ValidationError("Request must be JSON")
         
-        behavior = Behavior.query.get(behavior_id)
+        behavior = get_or_404(Behavior, behavior_id)
         if not behavior:
             raise NotFoundError(f"Behavior with ID {behavior_id} not found")
         
@@ -74,12 +75,11 @@ class BehaviorItem(Resource):
         validate_behavior_data(data)
         
         try:
-            for key, value in data.items():
-                setattr(behavior, key, value)
-            db.session.commit()
+            with db.session.begin():
+                for key, value in data.items():
+                    setattr(behavior, key, value)
             return behavior.to_dict()
         except Exception as e:
-            db.session.rollback()
             raise DatabaseError("Failed to update behavior") from e
 
     @ns.doc('delete_behavior')
@@ -87,16 +87,15 @@ class BehaviorItem(Resource):
     @ns.response(404, 'Behavior not found', error_model)
     def delete(self, behavior_id):
         """Delete a behavior."""
-        behavior = Behavior.query.get(behavior_id)
+        behavior = get_or_404(Behavior, behavior_id)
         if not behavior:
             raise NotFoundError(f"Behavior with ID {behavior_id} not found")
         
         try:
-            db.session.delete(behavior)
-            db.session.commit()
+            with db.session.begin():
+                db.session.delete(behavior)
             return '', 204
         except Exception as e:
-            db.session.rollback()
             raise DatabaseError("Failed to delete behavior") from e
 
 @bp.route('/group/<int:group_id>', methods=['GET'])
