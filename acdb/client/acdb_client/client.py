@@ -7,7 +7,7 @@ from typing import List, Dict, Any, Optional
 class ACDBClient:
     """Client for interacting with the Animal Culture Database (ACDB) API."""
     
-    def __init__(self, base_url="http://localhost:8000/api"):
+    def __init__(self, base_url="http://localhost:5000/api"):
         """Initialize the ACDB client.
         
         Args:
