@@ -3,25 +3,75 @@ from acdb.backend.app import db
 from acdb.backend.app.models.behaviors import Behavior
 from acdb.backend.app.validation import validate_behavior_data
 from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
-from flask_restx import Resource
+from flask_restx import Resource, reqparse
 from acdb.backend.app.api import api, behavior_model, error_model
-from acdb.backend.app.db_utils import get_or_404
+from acdb.backend.app.db_utils import get_or_404, session_scope
+from sqlalchemy import select, func
+import logging
 
 bp = Blueprint('behaviors', __name__, url_prefix='/api/behaviors')
 
 ns = api.namespace('behaviors', description='Behavior operations', path='/api/behaviors')
 
+# Parser for pagination and filtering
+parser = reqparse.RequestParser()
+parser.add_argument('page', type=int, default=1, help='Page number')
+parser.add_argument('per_page', type=int, default=10, help='Items per page')
+parser.add_argument('behavior_type', help='Filter by behavior type')
+parser.add_argument('start_date_from', type=int, help='Filter by start date (from)')
+parser.add_argument('start_date_to', type=int, help='Filter by start date (to)')
+
 @ns.route('/')
 class BehaviorList(Resource):
     @ns.doc('list_behaviors')
+    @ns.expect(parser)
     @ns.marshal_list_with(behavior_model)
     def get(self):
-        """Get all behaviors."""
+        """Get all behaviors with pagination and filtering."""
         try:
-            with db.session.begin():
-                behaviors = db.session.execute(db.select(Behavior)).scalars().all()
-            return [b.to_dict() for b in behaviors]
+            args = parser.parse_args()
+            page = args['page']
+            per_page = min(args['per_page'], 100)  # Limit max items per page
+            
+            # Build base query
+            base_query = select(Behavior)
+            
+            # Apply filters
+            if args['behavior_type']:
+                base_query = base_query.where(Behavior.behavior.ilike(f"%{args['behavior_type']}%"))
+            if args['start_date_from']:
+                base_query = base_query.where(Behavior.start_date >= args['start_date_from'])
+            if args['start_date_to']:
+                base_query = base_query.where(Behavior.start_date <= args['start_date_to'])
+            
+            # Execute query with pagination
+            with session_scope() as session:
+                try:
+                    # Get total count
+                    count_query = select(func.count()).select_from(base_query.subquery())
+                    total = session.execute(count_query).scalar()
+                    logging.info(f"Total count: {total}")
+                    
+                    # Get paginated results
+                    paginated_query = base_query.offset((page - 1) * per_page).limit(per_page)
+                    behaviors = session.execute(paginated_query).scalars().all()
+                    logging.info(f"Retrieved {len(behaviors)} behaviors")
+                    
+                    # Add pagination headers
+                    response_data = [b.to_dict() for b in behaviors]
+                    headers = {
+                        'X-Total-Count': str(total),
+                        'X-Page': str(page),
+                        'X-Per-Page': str(per_page),
+                        'X-Total-Pages': str((total + per_page - 1) // per_page)
+                    }
+                    return response_data, 200, headers
+                except Exception as e:
+                    logging.error(f"Error in pagination: {str(e)}")
+                    raise
+            
         except Exception as e:
+            logging.error(f"Error in get_behaviors: {str(e)}")
             raise DatabaseError("Failed to retrieve behaviors") from e
 
     @ns.doc('create_behavior')
@@ -38,10 +88,12 @@ class BehaviorList(Resource):
         
         try:
             behavior = Behavior(**data)
-            with db.session.begin():
-                db.session.add(behavior)
-            return behavior.to_dict(), 201
+            with session_scope() as session:
+                session.add(behavior)
+                session.flush()  # Flush to get the ID
+                return behavior.to_dict(), 201
         except Exception as e:
+            logging.error(f"Error in create_behavior: {str(e)}")
             raise DatabaseError("Failed to create behavior") from e
 
 @ns.route('/<int:behavior_id>')
@@ -67,19 +119,21 @@ class BehaviorItem(Resource):
         if not request.is_json:
             raise ValidationError("Request must be JSON")
         
-        behavior = get_or_404(Behavior, behavior_id)
-        if not behavior:
-            raise NotFoundError(f"Behavior with ID {behavior_id} not found")
-        
         data = request.json
         validate_behavior_data(data)
         
         try:
-            with db.session.begin():
+            with session_scope() as session:
+                behavior = session.get(Behavior, behavior_id)
+                if not behavior:
+                    raise NotFoundError(f"Behavior with ID {behavior_id} not found")
+                
                 for key, value in data.items():
                     setattr(behavior, key, value)
-            return behavior.to_dict()
+                session.flush()
+                return behavior.to_dict()
         except Exception as e:
+            logging.error(f"Error in update_behavior: {str(e)}")
             raise DatabaseError("Failed to update behavior") from e
 
     @ns.doc('delete_behavior')
@@ -87,15 +141,15 @@ class BehaviorItem(Resource):
     @ns.response(404, 'Behavior not found', error_model)
     def delete(self, behavior_id):
         """Delete a behavior."""
-        behavior = get_or_404(Behavior, behavior_id)
-        if not behavior:
-            raise NotFoundError(f"Behavior with ID {behavior_id} not found")
-        
         try:
-            with db.session.begin():
-                db.session.delete(behavior)
-            return '', 204
+            with session_scope() as session:
+                behavior = session.get(Behavior, behavior_id)
+                if not behavior:
+                    raise NotFoundError(f"Behavior with ID {behavior_id} not found")
+                session.delete(behavior)
+                return '', 204
         except Exception as e:
+            logging.error(f"Error in delete_behavior: {str(e)}")
             raise DatabaseError("Failed to delete behavior") from e
 
 @bp.route('/group/<int:group_id>', methods=['GET'])

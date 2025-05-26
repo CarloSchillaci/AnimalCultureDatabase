@@ -1,6 +1,14 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+from flask_cors import CORS
+import logging
 import os
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -19,11 +27,16 @@ print(f"Using database at: {db_path}")
 
 # Initialize extensions
 db = SQLAlchemy(app)
+CORS(app)
 
 # Import models first
 from acdb.backend.app.models import Species, Group, Behavior, Source
 
-# Import routes after models
+# Import API and register with app
+from acdb.backend.app.api import api
+api.init_app(app)
+
+# Import routes after models and API
 from acdb.backend.app.routes import species_routes, groups_routes, behaviors_routes, sources_routes
 
 # Register error handlers
@@ -31,9 +44,8 @@ from acdb.backend.app.errors import register_error_handlers
 register_error_handlers(app)
 
 # Register blueprints
-app.register_blueprint(species_routes.bp)
-app.register_blueprint(groups_routes.bp)
 app.register_blueprint(behaviors_routes.bp)
+app.register_blueprint(groups_routes.bp)
 app.register_blueprint(sources_routes.bp)
 
 if __name__ == '__main__':
