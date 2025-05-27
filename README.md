@@ -124,19 +124,29 @@ client.generate_summary_report()  # Generate comprehensive report with visualiza
 
 ### Species
 - `GET /api/species/` - Get all species
-- `GET /api/species/<species_id>` - Get a specific species
+- `POST /api/species/` - Create a new species
+- `GET /api/species/<species_id>` - Get a specific species by its numeric ID
+- `PUT /api/species/<species_id>` - Update a specific species
+- `DELETE /api/species/<species_id>` - Delete a specific species
+- `GET /api/species/canonical/<canonical_id>` - Get a specific species by its canonical ID
 - `GET /api/species/class/<class_name>` - Get species by class
 - `GET /api/species/stats/class` - Get species distribution statistics
 
 ### Groups
 - `GET /api/groups/` - Get all groups
+- `POST /api/groups/` - Create a new group
 - `GET /api/groups/<group_id>` - Get a specific group
+- `PUT /api/groups/<group_id>` - Update a specific group
+- `DELETE /api/groups/<group_id>` - Delete a specific group
 - `GET /api/groups/species/<species_id>` - Get groups by species
 - `GET /api/groups/stats/size` - Get group size statistics
 
 ### Behaviors
-- `GET /api/behaviors/` - Get all behaviors
+- `GET /api/behaviors/` - Get all behaviors (supports pagination and filtering)
+- `POST /api/behaviors/` - Create a new behavior
 - `GET /api/behaviors/<behavior_id>` - Get a specific behavior
+- `PUT /api/behaviors/<behavior_id>` - Update a specific behavior
+- `DELETE /api/behaviors/<behavior_id>` - Delete a specific behavior
 - `GET /api/behaviors/group/<group_id>` - Get behaviors by group
 - `GET /api/behaviors/stats/transmission` - Get behavior transmission statistics
 - `GET /api/behaviors/search?q=<query>` - Search behaviors
@@ -144,7 +154,10 @@ client.generate_summary_report()  # Generate comprehensive report with visualiza
 
 ### Sources
 - `GET /api/sources/` - Get all sources
+- `POST /api/sources/` - Create a new source
 - `GET /api/sources/<source_id>` - Get a specific source
+- `PUT /api/sources/<source_id>` - Update a specific source
+- `DELETE /api/sources/<source_id>` - Delete a specific source
 - `GET /api/sources/year/<year>` - Get sources by year
 
 ## Data Structure
@@ -159,6 +172,26 @@ The database consists of four main tables:
 ## Contributing
 
 We welcome contributions! Please feel free to submit a Pull Request.
+
+## Running Tests
+
+The project includes a comprehensive test suite using pytest.
+
+To run all backend tests (unit and API):
+```bash
+PYTHONPATH=. pytest acdb/backend/tests/
+```
+
+To run client library tests:
+```bash
+PYTHONPATH=. pytest acdb/client/tests/
+```
+
+To run all tests:
+```bash
+PYTHONPATH=. pytest
+```
+You can add the `-s` flag to see print outputs during tests or `-W ignore::DeprecationWarning` to hide deprecation warnings from dependencies.
 
 ## License
 
