@@ -23,7 +23,7 @@ api = Api(
 # Define models for Swagger documentation
 species_model = api.model('Species', {
     'id': fields.Integer(
-        required=True, 
+        read_only=True,
         description='Numeric identifier for the species',
         example=1
     ),

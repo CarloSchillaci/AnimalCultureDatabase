@@ -1,9 +1,10 @@
-from flask import request, Blueprint
+from flask import request, Blueprint, current_app
 from flask_restx import Resource
+from sqlalchemy.exc import IntegrityError
 from acdb.backend.app import db
 from acdb.backend.app.models.species import Species
 from acdb.backend.app.validation import validate_species_data
-from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError
+from acdb.backend.app.errors import NotFoundError, ValidationError, DatabaseError, ConflictError
 from acdb.backend.app.api import api, species_model, error_model
 
 bp = Blueprint('species', __name__)
@@ -38,8 +39,14 @@ class SpeciesList(Resource):
             db.session.add(species)
             db.session.commit()
             return species.to_dict(), 201
+        except IntegrityError as e:
+            db.session.rollback()
+            if 'UNIQUE constraint failed' in str(e.orig) or 'Duplicate entry' in str(e.orig).lower():
+                raise ConflictError("Species with this canonical_id already exists") from e
+            raise DatabaseError("Failed to create species due to a database integrity issue") from e
         except Exception as e:
             db.session.rollback()
+            current_app.logger.error(f"Error creating species: {e}")
             raise DatabaseError("Failed to create species") from e
 
 @ns.route('/<int:species_id>')

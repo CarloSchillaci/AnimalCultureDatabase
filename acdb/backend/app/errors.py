@@ -30,6 +30,11 @@ class DatabaseError(APIError):
     def __init__(self, message, payload=None):
         super().__init__(message, status_code=500, payload=payload)
 
+class ConflictError(APIError):
+    """Raised when there is a conflict, e.g., duplicate resource."""
+    def __init__(self, message, payload=None):
+        super().__init__(message, status_code=409, payload=payload)
+
 def register_error_handlers(app):
     """Register error handlers with the Flask app."""
     

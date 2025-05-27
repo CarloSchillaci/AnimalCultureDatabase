@@ -3,6 +3,9 @@ from acdb.backend.app import app, db
 from acdb.backend.app.models import Species, Group, Behavior, Source
 
 def safe_int_convert(value):
+    # Check for list/array types early to prevent pd.isna error on them
+    if isinstance(value, (list, tuple, pd.Series, pd.DataFrame)):
+        return None
     if pd.isna(value):
         return None
     if isinstance(value, str):
