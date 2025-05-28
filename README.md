@@ -2,6 +2,86 @@
 
 The Animal Culture Database (ACDB) is a web service and client library designed to provide easy access to data about animal cultural behaviors. The database includes descriptions of behaviors from various species, covering aspects such as vocal communication, migration, predator defense, foraging practices, habitat alteration, play, mating displays, and other social behaviors.
 
+## System Architecture
+
+### Directory Structure
+```
+project_root/
+│
+├── acdb/                # Main source code
+│   ├── backend/         # Backend API, models, routes, tests
+│   ├── frontend/        # Web frontend (templates, static assets)
+│   └── client/          # Python client library and tests
+│
+├── data/                # Source CSVs and SQLite database
+├── init_db.py           # Database initialization script
+├── run.py, start.sh     # Application entry points
+├── README.md            # Project documentation
+└── setup.py, Pipfile    # Packaging and dependencies
+```
+
+### Component Overview
+- **Backend:** Flask-based REST API, SQLite database, ORM models
+- **Frontend:** HTML/CSS/JS (Bootstrap, Chart.js), dynamic data visualization
+- **Client Library:** Python package for API access, analysis, and visualization
+- **Data:** CSV files for initial import, SQLite for persistent storage
+
+## Data Model
+
+### Entity-Relationship Diagram
+```
+[Species] 1---* [Groups] 1---* [Behaviors]
+   |                        |
+   |                        *---* [Sources]
+   *---* [Sources]
+```
+
+### Table Definitions
+
+#### Species
+- `id` (int, PK, autoincrement)
+- `canonical_id` (str, unique): e.g., 'Pan_troglodytes'
+- `common_name` (str): e.g., 'chimpanzee'
+- `GBIF` (int): Global Biodiversity Information Facility ID
+- `canonicalName` (str): Scientific name
+- `Genus`, `Family`, `Ordr`, `Class`, `Phylum` (str): Taxonomy
+- `primary_social_unit` (str): e.g., 'group', 'pair'
+- `unit_evidence` (str): Evidence for social unit
+- `unit_source` (str, FK): Source reference
+- `IUCN` (str): Conservation status
+
+#### Groups
+- `group_id` (int, PK)
+- `species_id` (int, FK): Links to Species
+- `canonical_species_id` (str): Original species ID
+- `group_name` (str)
+- `group_level` (int)
+- `group_above` (str)
+- `size` (int)
+- `size_evidence`, `size_date`, `size_source` (str/int/FK)
+- `location_evidence`, `location_source` (str/FK)
+- `lat`, `long` (float): Location
+
+#### Behaviors
+- `behavior_id` (int, PK)
+- `group_id` (int, FK): Links to Group
+- `behavior` (str): Short description
+- `behavior_description` (text): Detailed description
+- `behavior_source` (str, FK): Source reference
+- `start_date`, `end_date` (int): Observation period
+- `vertical`, `horizontal`, `oblique` (str): Transmission types
+- `vertical_evidence`, `horizontal_evidence`, `oblique_evidence` (str)
+- `domains` (str): Behavioral domains (e.g., 'foraging')
+- `domains_evidence` (str)
+
+#### Sources
+- `source_id` (str, PK)
+- `title` (str)
+- `year` (int)
+- `authors` (str)
+- `doi` (str)
+- `methods` (str)
+
 ## Quick Start
 
 ### Installation
@@ -27,7 +107,34 @@ pip install -e .
 ./start.sh
 ```
 
-The server will start at http://localhost:5000
+The server will start at http://localhost:8080
+
+### Running the Demo
+The project includes a comprehensive demo that showcases all major features:
+
+1. Make sure the server is running (see Installation steps above)
+2. Run the demo:
+```bash
+pipenv run python examples/demo.py
+```
+
+The demo will show:
+- List of all species in the database
+- Example of getting species information using different ID types
+- List of all behaviors
+- Various visualizations:
+  - Phylum distribution (pie chart)
+  - Class distribution (horizontal bar chart)
+  - Family distribution (treemap)
+  - Genus-behavior correlation
+  - Species behavior counts
+  - Transmission types distribution
+  - Geographic distribution (interactive map)
+- Example behavior details
+- Search functionality demonstration
+
+The demo is interactive - press Enter to proceed through each section.
+When the geographic distribution is shown, open 'behavior_map.html' in your web browser to view the interactive map.
 
 ## Troubleshooting
 
@@ -41,9 +148,8 @@ If you see "Address already in use" error when starting the server:
 
 2. Or manually:
    - Kill Python processes: `pkill -f python`
-   - Kill processes on port 5000: `lsof -ti:5000 | xargs kill -9`
-   - On macOS, if port 5000 is in use by AirPlay:
-     - Disable AirPlay Receiver in System Preferences -> General -> AirDrop & Handoff
+   - Kill processes on port 8080: `lsof -ti:8080 | xargs kill -9`
+   - On macOS, port 8080 is typically available as it's not used by system services
 
 ### Virtual Environment
 Always use the `.venv` virtual environment:
@@ -59,12 +165,12 @@ python examples/demo.py
 ## Accessing the Database
 
 ### 1. Web Interface
-- Open http://localhost:5000 in your browser
+- Open http://localhost:8080 in your browser
 - Search and browse behaviors
 - View statistics and visualizations
 
 ### 2. API Documentation
-- Interactive API documentation: http://localhost:5000/docs
+- Interactive API documentation: http://localhost:8080/docs
 - Test API endpoints directly through the Swagger UI
 
 ### 3. Python Client Library

@@ -1,5 +1,6 @@
 from flask_restx import Api, Resource, fields
 from flask import url_for
+from acdb.backend.app.errors import APIError, ValidationError, NotFoundError, DatabaseError, ConflictError
 
 # Initialize API with Swagger documentation
 authorizations = {
@@ -19,6 +20,27 @@ api = Api(
     authorizations=authorizations,
     prefix='/api'
 )
+
+# Register error handlers
+@api.errorhandler(APIError)
+def handle_api_error(error):
+    return error.to_dict(), error.status_code
+
+@api.errorhandler(ValidationError)
+def handle_validation_error(error):
+    return error.to_dict(), error.status_code
+
+@api.errorhandler(NotFoundError)
+def handle_not_found_error(error):
+    return error.to_dict(), error.status_code
+
+@api.errorhandler(DatabaseError)
+def handle_database_error(error):
+    return error.to_dict(), error.status_code
+
+@api.errorhandler(ConflictError)
+def handle_conflict_error(error):
+    return error.to_dict(), error.status_code
 
 # Define models for Swagger documentation
 species_model = api.model('Species', {
@@ -233,7 +255,7 @@ source_model = api.model('Source', {
 })
 
 error_model = api.model('Error', {
-    'message': fields.String(required=True, description='Error message describing what went wrong'),
+    'message': fields.String(required=True, description='Error message'),
     'status': fields.Integer(required=True, description='HTTP status code')
 })
 

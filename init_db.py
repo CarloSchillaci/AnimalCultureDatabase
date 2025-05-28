@@ -97,25 +97,36 @@ def init_db():
                 db.session.add(group)
         db.session.commit()
 
+        # Insert behaviors with proper error handling
         for _, row in behaviors_df.iterrows():
-            behavior = Behavior(
-                behavior_id=row['behavior_id'],
-                group_id=row['group_id'],
-                behavior=row['behavior'],
-                behavior_description=row.get('behavior_description'),
-                behavior_source=row.get('behavior_source'),
-                start_date=row.get('start_date'),
-                end_date=row.get('end_date'),
-                vertical=row.get('vertical'),
-                vertical_evidence=row.get('vertical_evidence'),
-                horizontal=row.get('horizontal'),
-                horizontal_evidence=row.get('horizontal_evidence'),
-                oblique=row.get('oblique'),
-                oblique_evidence=row.get('oblique_evidence'),
-                domains=row.get('domains'),
-                domains_evidence=row.get('domains_evidence')
-            )
-            db.session.add(behavior)
+            try:
+                behavior = Behavior(
+                    behavior_id=safe_int_convert(row['behavior_id']),
+                    group_id=safe_int_convert(row['group_id']),
+                    behavior=row.get('behavior'),
+                    behavior_description=row.get('behavior_description'),
+                    behavior_source=row.get('behavior_source'),
+                    start_date=safe_int_convert(row.get('start_date')),
+                    end_date=safe_int_convert(row.get('end_date')),
+                    vertical=row.get('vertical'),
+                    vertical_evidence=row.get('vertical_evidence'),
+                    vertical_source=row.get('vertical_source'),
+                    horizontal=row.get('horizontal'),
+                    horizontal_evidence=row.get('horizontal_evidence'),
+                    horizontal_source=row.get('horizontal_source'),
+                    oblique=row.get('oblique'),
+                    oblique_evidence=row.get('oblique_evidence'),
+                    oblique_source=row.get('oblique_source'),
+                    domains=row.get('domains'),
+                    domains_evidence=row.get('domains_evidence'),
+                    domains_source=row.get('domains_source'),
+                    anth_effects=row.get('anth_effects'),
+                    anth_source=row.get('anth_source')
+                )
+                db.session.add(behavior)
+            except Exception as e:
+                print(f"Error loading behavior: {e}")
+                continue
         db.session.commit()
 
         print("Database initialized successfully!")

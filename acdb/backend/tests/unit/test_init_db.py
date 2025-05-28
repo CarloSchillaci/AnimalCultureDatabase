@@ -1,6 +1,11 @@
 import pytest
 import pandas as pd
-from init_db import safe_int_convert # Assuming init_db.py is in the root or accessible via PYTHONPATH
+import sys
+import os
+
+# Add the project root to the Python path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../')))
+from init_db import safe_int_convert, init_db # Now importing from the root directory
 from unittest.mock import patch, MagicMock
 
 # Tests for safe_int_convert

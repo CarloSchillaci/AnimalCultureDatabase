@@ -32,6 +32,7 @@ class Behavior(db.Model):
         return f'<Behavior {self.behavior}>'
 
     def to_dict(self):
+        """Convert behavior to dictionary."""
         return {
             'behavior_id': self.behavior_id,
             'behavior': self.behavior,

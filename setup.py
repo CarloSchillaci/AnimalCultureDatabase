@@ -3,8 +3,7 @@ from setuptools import setup, find_packages
 setup(
     name='acdb-client',
     version='1.0.0',
-    packages=find_packages(where='acdb/client'),
-    package_dir={'': 'acdb/client'},
+    packages=find_packages(),
     install_requires=[
         'requests>=2.31.0',
         'pandas>=2.2.1',

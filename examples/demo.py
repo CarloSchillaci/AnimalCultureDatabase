@@ -2,7 +2,7 @@ from acdb_client.client import ACDBClient
 
 def main():
     # Initialize the client
-    client = ACDBClient(base_url="http://localhost:5000/api")
+    client = ACDBClient(base_url="http://localhost:8080/api")
     
     print("=== Animal Culture Database Analysis ===\n")
     
@@ -71,8 +71,8 @@ def main():
     input("\nPress Enter to continue...")
     
     # Text-based Analysis
-    print("\n8. Showing a single behavior example (ID: 1)...")
-    client.show_single_behavior(1)
+    print("\n8. Showing a single behavior example (ID: 2)...")
+    client.show_single_behavior(2)
     input("\nPress Enter to continue...")
     
     print("\n9. Searching behaviors with term 'tool'...")
