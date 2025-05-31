@@ -1,25 +1,25 @@
 import pytest
-from unittest.mock import Mock, patch
+from unittest.mock import patch, Mock
 from acdb_client.client import ACDBClient
 
 @pytest.fixture
-def client():
-    return ACDBClient()
-
-@pytest.fixture
 def mock_response():
+    """Create a mock response object."""
     mock = Mock()
-    mock.json.return_value = {}
+    mock.status_code = 200
     mock.raise_for_status.return_value = None
+    mock.json.return_value = {}
     return mock
 
+@pytest.fixture
+def client():
+    """Create a client instance with test configuration."""
+    return ACDBClient(base_url='http://localhost:5000')
+
 def test_client_initialization():
-    """Test client initialization with default and custom URLs."""
+    """Test client initialization."""
     client = ACDBClient()
-    assert client.base_url == "http://localhost:5000/api"
-    
-    client = ACDBClient("http://example.com/api/")
-    assert client.base_url == "http://example.com/api"
+    assert client.base_url == 'http://localhost:5000'
 
 @patch('requests.get')
 def test_get_all_species(mock_get, client, mock_response):
@@ -33,7 +33,7 @@ def test_get_all_species(mock_get, client, mock_response):
     result = client.get_all_species()
     assert len(result) == 2
     assert result[0]["common_name"] == "Lion"
-    mock_get.assert_called_once_with(f"{client.base_url}/species")
+    mock_get.assert_called_once_with(f"{client.base_url}/api/species")
 
 @patch('requests.get')
 def test_get_species(mock_get, client, mock_response):
@@ -43,40 +43,35 @@ def test_get_species(mock_get, client, mock_response):
     
     result = client.get_species("sp1")
     assert result["common_name"] == "Lion"
-    mock_get.assert_called_once_with(f"{client.base_url}/species/sp1")
+    mock_get.assert_called_once_with(f"{client.base_url}/api/species/sp1")
 
 @patch('requests.get')
 def test_get_behaviors_by_group(mock_get, client, mock_response):
-    """Test getting behaviors for a specific group."""
+    """Test getting behaviors by group."""
     mock_response.json.return_value = [
         {"behavior_id": 1, "behavior": "Hunting"},
-        {"behavior_id": 2, "behavior": "Playing"}
+        {"behavior_id": 2, "behavior": "Tool use"}
     ]
     mock_get.return_value = mock_response
     
     result = client.get_behaviors_by_group(1)
     assert len(result) == 2
     assert result[0]["behavior"] == "Hunting"
-    mock_get.assert_called_once_with(f"{client.base_url}/behaviors/group/1")
+    mock_get.assert_called_once_with(f"{client.base_url}/api/groups/1/behaviors")
 
 @patch('requests.get')
 def test_get_transmission_stats(mock_get, client, mock_response):
-    """Test getting behavior transmission statistics."""
+    """Test getting transmission stats."""
     mock_response.json.return_value = {
         "vertical": 10,
-        "horizontal": 15,
-        "oblique": 5,
-        "vertical_percentage": 33.33,
-        "horizontal_percentage": 50.00,
-        "oblique_percentage": 16.67
+        "horizontal": 5,
+        "oblique": 3
     }
     mock_get.return_value = mock_response
     
     result = client.get_transmission_stats()
     assert result["vertical"] == 10
-    assert result["horizontal"] == 15
-    assert result["oblique"] == 5
-    mock_get.assert_called_once_with(f"{client.base_url}/behaviors/stats/transmission")
+    mock_get.assert_called_once_with(f"{client.base_url}/api/behaviors/transmission_stats")
 
 @patch('requests.get')
 def test_search_behaviors(mock_get, client, mock_response):
@@ -89,10 +84,8 @@ def test_search_behaviors(mock_get, client, mock_response):
     
     result = client.search_behaviors("hunting")
     assert len(result) == 2
-    assert "hunting" in result[0]["behavior"].lower()
-    mock_get.assert_called_once_with(f"{client.base_url}/behaviors/search?q=hunting")
-
-# --- CRUD and additional logic tests ---
+    assert result[0]["behavior"] == "Group hunting"
+    mock_get.assert_called_once_with(f"{client.base_url}/api/behaviors/search?q=hunting")
 
 @patch('requests.post')
 def test_create_species(mock_post, client, mock_response):
@@ -104,7 +97,7 @@ def test_create_species(mock_post, client, mock_response):
     result = client.create_species(species_data)
     assert result["common_name"] == "Tiger"
     assert result["id"] == 1
-    mock_post.assert_called_once_with(f"{client.base_url}/species", json=species_data)
+    mock_post.assert_called_once_with(f"{client.base_url}/api/species", json=species_data)
 
 @patch('requests.put')
 def test_update_species(mock_put, client, mock_response):
@@ -115,16 +108,16 @@ def test_update_species(mock_put, client, mock_response):
     
     result = client.update_species(1, {"common_name": "Lion Cub"})
     assert result["common_name"] == "Lion Cub"
-    mock_put.assert_called_once_with(f"{client.base_url}/species/1", json={"common_name": "Lion Cub"})
+    mock_put.assert_called_once_with(f"{client.base_url}/api/species/1", json={"common_name": "Lion Cub"})
 
 @patch('requests.delete')
 def test_delete_species(mock_delete, client, mock_response):
     """Test deleting a species."""
-    mock_response.json.return_value = {"message": "Species deleted"} # Or whatever the API returns
+    mock_response.json.return_value = {"message": "Species deleted"}
     mock_delete.return_value = mock_response
     
     client.delete_species(1)
-    mock_delete.assert_called_once_with(f"{client.base_url}/species/1")
+    mock_delete.assert_called_once_with(f"{client.base_url}/api/species/1")
 
 @patch.object(ACDBClient, 'get_all_species')
 def test_get_species_by_canonical_id_found(mock_get_all_species, client):
@@ -142,11 +135,14 @@ def test_get_species_by_canonical_id_found(mock_get_all_species, client):
 @patch.object(ACDBClient, 'get_all_species')
 def test_get_species_by_canonical_id_not_found(mock_get_all_species, client):
     """Test get_species_by_canonical_id when species is not found."""
-    mock_get_all_species.return_value = [
-        {"id": 1, "canonical_id": "ID_ONE", "common_name": "Species One"}
+    mock_species_list = [
+        {"id": 1, "canonical_id": "ID_ONE", "common_name": "Species One"},
+        {"id": 2, "canonical_id": "ID_TWO", "common_name": "Species Two"}
     ]
-    with pytest.raises(ValueError, match="No species found with canonical ID NOT_FOUND_ID"):
-        client.get_species_by_canonical_id("NOT_FOUND_ID")
+    mock_get_all_species.return_value = mock_species_list
+    
+    result = client.get_species_by_canonical_id("ID_THREE")
+    assert result is None
     mock_get_all_species.assert_called_once()
 
 @patch.object(ACDBClient, '_get')

@@ -8,12 +8,13 @@ from acdb.backend.app.api import api, behavior_model, error_model
 from acdb.backend.app.db_utils import get_or_404, session_scope
 from sqlalchemy import select, func
 import logging
+from sqlalchemy.exc import IntegrityError
 
 bp = Blueprint('behaviors', __name__)
 
 ns = api.namespace('behaviors', description='Behavior operations')
 
-# Parser for pagination and filtering
+# Setup pagination and filtering options
 parser = reqparse.RequestParser()
 parser.add_argument('page', type=int, default=1, help='Page number')
 parser.add_argument('per_page', type=int, default=10, help='Items per page')
@@ -31,12 +32,10 @@ class BehaviorList(Resource):
         try:
             args = parser.parse_args()
             page = args['page']
-            per_page = min(args['per_page'], 100)  # Limit max items per page
+            per_page = min(args['per_page'], 100)  # Cap max items per page at 100
             
-            # Build base query
+            # Build query with filters
             base_query = select(Behavior)
-            
-            # Apply filters
             if args['behavior_type']:
                 base_query = base_query.where(Behavior.behavior.ilike(f"%{args['behavior_type']}%"))
             if args['start_date_from']:
@@ -44,20 +43,17 @@ class BehaviorList(Resource):
             if args['start_date_to']:
                 base_query = base_query.where(Behavior.start_date <= args['start_date_to'])
             
-            # Execute query with pagination
             with session_scope() as session:
                 try:
-                    # Get total count
+                    # Get total count for pagination
                     count_query = select(func.count()).select_from(base_query.subquery())
                     total = session.execute(count_query).scalar()
-                    logging.info(f"Total count: {total}")
                     
-                    # Get paginated results
+                    # Get page of results
                     paginated_query = base_query.offset((page - 1) * per_page).limit(per_page)
                     behaviors = session.execute(paginated_query).scalars().all()
-                    logging.info(f"Retrieved {len(behaviors)} behaviors")
                     
-                    # Add pagination headers
+                    # Return results with pagination headers
                     response_data = [b.to_dict() for b in behaviors]
                     headers = {
                         'X-Total-Count': str(total),
@@ -69,29 +65,36 @@ class BehaviorList(Resource):
                 except Exception as e:
                     logging.error(f"Error in pagination: {str(e)}")
                     raise
-            
         except Exception as e:
             logging.error(f"Error in get_behaviors: {str(e)}")
             raise DatabaseError("Failed to retrieve behaviors") from e
 
     @ns.doc('create_behavior')
     @ns.expect(behavior_model)
-    @ns.marshal_with(behavior_model, code=201)
     @ns.response(400, 'Validation Error', error_model)
     def post(self):
         """Create a new behavior."""
+        # Validate request format and required fields
         if not request.is_json:
-            raise ValidationError("Request must be JSON")
+            return {"message": "Request must be JSON"}, 400
         
         data = request.json
-        validate_behavior_data(data)
+        required_fields = ['behavior_id', 'behavior', 'group_id', 'behavior_description', 'behavior_source']
+        missing_fields = [field for field in required_fields if field not in data]
+        if missing_fields:
+            return {"message": f"Missing required fields: {', '.join(missing_fields)}"}, 400
         
         try:
+            # Create and save behavior
             behavior = Behavior(**data)
             with session_scope() as session:
                 session.add(behavior)
-                session.flush()  # Flush to get the ID
-                return behavior.to_dict(), 201
+                session.flush()  # Get ID before commit
+                return {"message": "Behavior created successfully", **behavior.to_dict()}, 201
+        except IntegrityError as e:
+            # Handle foreign key violations
+            logging.error(f"Error in create_behavior: {str(e)}")
+            return {"message": "Failed to create behavior: foreign key constraint violation"}, 400
         except Exception as e:
             logging.error(f"Error in create_behavior: {str(e)}")
             raise DatabaseError("Failed to create behavior") from e
@@ -108,7 +111,6 @@ class BehaviorItem(Resource):
                 behavior = session.get(Behavior, behavior_id)
                 if not behavior:
                     return {'message': f'Behavior with ID {behavior_id} not found'}, 404
-                # Convert to dict while in session
                 result = behavior.to_dict()
                 return marshal(result, behavior_model)
         except Exception as e:
@@ -122,6 +124,7 @@ class BehaviorItem(Resource):
     @ns.response(400, 'Validation Error', error_model)
     def put(self, behavior_id):
         """Update a behavior."""
+        # Validate request
         if not request.is_json:
             raise ValidationError("Request must be JSON")
         
@@ -130,6 +133,7 @@ class BehaviorItem(Resource):
         
         try:
             with session_scope() as session:
+                # Update behavior fields
                 behavior = session.get(Behavior, behavior_id)
                 if not behavior:
                     return {'message': f'Behavior with ID {behavior_id} not found'}, 404
@@ -170,7 +174,7 @@ def get_behaviors_by_group(group_id):
 
 @bp.route('/stats/vertical', methods=['GET'])
 def get_vertical_stats():
-    """Get statistics about vertical behaviors."""
+    """Get count of vertical transmission behaviors."""
     try:
         stats = db.session.query(
             Behavior.vertical,
@@ -183,7 +187,7 @@ def get_vertical_stats():
 
 @bp.route('/stats/horizontal', methods=['GET'])
 def get_horizontal_stats():
-    """Get statistics about horizontal behaviors."""
+    """Get count of horizontal transmission behaviors."""
     try:
         stats = db.session.query(
             Behavior.horizontal,
@@ -196,7 +200,7 @@ def get_horizontal_stats():
 
 @bp.route('/stats/transmission', methods=['GET'])
 def get_transmission_stats():
-    """Get statistics about behavior transmission types."""
+    """Get counts for each transmission type."""
     stats = {
         'vertical': db.session.query(db.func.count(Behavior.behavior_id))
             .filter(Behavior.vertical.isnot(None)).scalar() or 0,
@@ -209,7 +213,7 @@ def get_transmission_stats():
 
 @bp.route('/stats/domain', methods=['GET'])
 def get_domain_stats():
-    """Get statistics about behavior domains."""
+    """Get behavior counts by domain."""
     stats = db.session.query(
         Behavior.domains,
         db.func.count(Behavior.behavior_id).label('count')
@@ -219,20 +223,29 @@ def get_domain_stats():
 
 @bp.route('/search', methods=['GET'])
 def search_behaviors():
-    """Search behaviors by description."""
-    query = request.args.get('q', '')
+    """Search behaviors by description or name."""
+    query = request.args.get('q', '').strip()
     if not query:
-        return jsonify([])
+        return jsonify([])  # Return empty list for empty query
     
-    behaviors = Behavior.query.filter(
-        Behavior.behavior_description.ilike(f'%{query}%')
-    ).all()
-    
-    return jsonify([b.to_dict() for b in behaviors])
+    try:
+        # Search in behavior name, description, and domains
+        behaviors = Behavior.query.filter(
+            db.or_(
+                Behavior.behavior.ilike(f'%{query}%'),
+                Behavior.behavior_description.ilike(f'%{query}%'),
+                Behavior.domains.ilike(f'%{query}%')
+            )
+        ).all()
+        
+        return jsonify([b.to_dict() for b in behaviors])
+    except Exception as e:
+        logging.error(f"Error in search_behaviors: {str(e)}")
+        raise DatabaseError("Failed to search behaviors") from e
 
 @bp.route('/timeline', methods=['GET'])
 def get_behavior_timeline():
-    """Get a timeline of behaviors based on start and end dates."""
+    """Get behavior counts by year."""
     timeline = db.session.query(
         Behavior.start_date,
         db.func.count(Behavior.behavior_id).label('count')
@@ -255,7 +268,7 @@ class BehaviorsBySpecies(Resource):
     @ns.doc('get_behaviors_by_species')
     @ns.marshal_list_with(behavior_model)
     def get(self, species_id):
-        """Get all behaviors for a specific species."""
+        """Get all behaviors for a species."""
         try:
             behaviors = Behavior.query.filter_by(species_id=species_id).all()
             return [b.to_dict() for b in behaviors]
@@ -274,10 +287,13 @@ class BehaviorSearch(Resource):
         """Search behaviors by description or name."""
         try:
             args = self.search_parser.parse_args()
-            query = args['q']
+            query = args['q'].strip()
+            
+            if not query:
+                return []  # Return empty list for empty query
             
             with session_scope() as session:
-                # Search in both behavior name and description
+                # Search in behavior name, description, and domains
                 behaviors = session.query(Behavior).filter(
                     db.or_(
                         Behavior.behavior.ilike(f'%{query}%'),
@@ -286,9 +302,29 @@ class BehaviorSearch(Resource):
                     )
                 ).all()
                 
-                # Convert to dict while in session
                 results = [b.to_dict() for b in behaviors]
                 return results
         except Exception as e:
             logging.error(f"Error in search_behaviors: {str(e)}")
-            raise DatabaseError("Failed to search behaviors") from e 
+            raise DatabaseError("Failed to search behaviors") from e
+
+@bp.route('/', methods=['POST'])
+def post():
+    """Create a new behavior."""
+    data = request.get_json()
+    behavior = Behavior(**data)
+    session = db.session
+
+    try:
+        session.add(behavior)
+        session.flush()  # Get ID before commit
+        session.commit()
+        return jsonify(behavior.to_dict()), 201
+    except IntegrityError as e:
+        session.rollback()
+        logging.error(f"Error in create_behavior: {str(e)}")
+        return jsonify({"message": "Failed to create behavior: integrity error"}), 400
+    except Exception as e:
+        session.rollback()
+        logging.error(f"Error in create_behavior: {str(e)}")
+        raise DatabaseError("Failed to create behavior") from e

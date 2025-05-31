@@ -1,8 +1,12 @@
+# ACDB Python client library
+# Provides programmatic access to the Animal Culture Database API
+
+from typing import Dict, List, Optional
 import requests
+import logging
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from typing import List, Dict, Any, Optional
 import numpy as np
 from collections import Counter, defaultdict
 import networkx as nx
@@ -11,120 +15,74 @@ import squarify
 class ACDBClient:
     """Client for interacting with the Animal Culture Database (ACDB) API."""
     
-    def __init__(self, base_url="http://localhost:5000/api"):
-        """Initialize the ACDB client.
-        
-        Args:
-            base_url: Base URL of the ACDB API
-        """
+    def __init__(self, base_url: str = 'http://localhost:5000'):
+        """Initialize client with API base URL."""
         self.base_url = base_url.rstrip('/')
-        
+
     def _get(self, endpoint: str) -> Dict:
-        """Make a GET request to the API.
-        
-        Args:
-            endpoint: API endpoint to call
-            
-        Returns:
-            JSON response from the API
-        """
-        endpoint = endpoint.lstrip('/')
-        response = requests.get(f"{self.base_url}/{endpoint}")
-        response.raise_for_status()
-        return response.json()
-    
+        """Make GET request to API endpoint."""
+        try:
+            response = requests.get(f"{self.base_url}/api/{endpoint}")
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            logging.error(f"API request failed: {e}")
+            raise
+
     def _post(self, endpoint: str, data: Dict) -> Dict:
-        """Make a POST request to the API.
-        
-        Args:
-            endpoint: API endpoint to call
-            data: Data to send in the request
-            
-        Returns:
-            JSON response from the API
-        """
-        response = requests.post(f"{self.base_url}/{endpoint}", json=data)
-        response.raise_for_status()
-        return response.json()
-    
+        """Make POST request to API endpoint."""
+        try:
+            response = requests.post(
+                f"{self.base_url}/api/{endpoint}",
+                json=data
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            logging.error(f"API request failed: {e}")
+            raise
+
     def _put(self, endpoint: str, data: Dict) -> Dict:
-        """Make a PUT request to the API.
-        
-        Args:
-            endpoint: API endpoint to call
-            data: Data to send in the request
-            
-        Returns:
-            JSON response from the API
-        """
-        response = requests.put(f"{self.base_url}/{endpoint}", json=data)
-        response.raise_for_status()
-        return response.json()
-    
+        """Make PUT request to API endpoint."""
+        try:
+            response = requests.put(
+                f"{self.base_url}/api/{endpoint}",
+                json=data
+            )
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            logging.error(f"API request failed: {e}")
+            raise
+
     def _delete(self, endpoint: str) -> Dict:
-        """Make a DELETE request to the API.
-        
-        Args:
-            endpoint: API endpoint to call
-            
-        Returns:
-            JSON response from the API
-        """
-        response = requests.delete(f"{self.base_url}/{endpoint}")
-        response.raise_for_status()
-        return response.json()
-    
+        """Make DELETE request to API endpoint."""
+        try:
+            response = requests.delete(f"{self.base_url}/api/{endpoint}")
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            logging.error(f"API request failed: {e}")
+            raise
+
     # Species methods
     def get_all_species(self) -> List[Dict]:
-        """Get all species from the database."""
+        """Get all species."""
         return self._get("species")
     
-    def get_species(self, species_id: int) -> Dict:
-        """Get a specific species by ID.
-        
-        Args:
-            species_id: Numeric ID of the species
-        """
+    def get_species(self, species_id: str) -> Dict:
+        """Get a specific species by ID."""
         return self._get(f"species/{species_id}")
     
-    def get_species_by_canonical_id(self, canonical_id: str) -> Dict:
-        """Get a specific species by its canonical ID (e.g. 'Berardius_bairdii').
-        
-        Args:
-            canonical_id: Canonical ID of the species (e.g. 'Berardius_bairdii')
-        """
-        species = self.get_all_species()
-        for s in species:
-            if s['canonical_id'] == canonical_id:
-                return s
-        raise ValueError(f"No species found with canonical ID {canonical_id}")
-    
-    def create_species(self, species_data: Dict) -> Dict:
-        """Create a new species."""
-        return self._post("species", species_data)
-    
-    def update_species(self, species_id: int, species_data: Dict) -> Dict:
-        """Update an existing species.
-        
-        Args:
-            species_id: Numeric ID of the species
-            species_data: Updated species data
-        """
-        return self._put(f"species/{species_id}", species_data)
-    
-    def delete_species(self, species_id: int) -> Dict:
-        """Delete a species.
-        
-        Args:
-            species_id: Numeric ID of the species
-        """
-        return self._delete(f"species/{species_id}")
+    def get_species_by_class(self, class_name: str) -> List[Dict]:
+        """Get all species in a taxonomic class."""
+        return self._get(f"species/class/{class_name}")
     
     def get_class_stats(self) -> Dict[str, int]:
-        """Get statistics about species classes."""
+        """Get count of species by taxonomic class."""
         return self._get("species/stats/class")
     
-    # Groups methods
+    # Group methods
     def get_all_groups(self) -> List[Dict]:
         """Get all groups from the database."""
         return self._get("groups")
@@ -134,16 +92,16 @@ class ACDBClient:
         return self._get(f"groups/{group_id}")
     
     def get_groups_by_species(self, species_id: str) -> List[Dict]:
-        """Get all groups for a specific species."""
+        """Get all groups for a species."""
         return self._get(f"groups/species/{species_id}")
     
     def get_behaviors_by_group(self, group_id: int) -> List[Dict]:
-        """Get all behaviors for a specific group."""
-        return self._get(f"behaviors/group/{group_id}")
+        """Get behaviors for a specific group."""
+        return self._get(f"groups/{group_id}/behaviors")
     
-    # Behaviors methods
+    # Behavior methods
     def get_all_behaviors(self) -> List[Dict]:
-        """Get all behaviors from the database."""
+        """Get all behaviors with pagination."""
         all_behaviors = []
         page = 1
         while True:
@@ -159,12 +117,46 @@ class ACDBClient:
         return self._get(f"behaviors/{behavior_id}")
     
     def search_behaviors(self, query: str) -> List[Dict]:
-        """Search behaviors by description."""
+        """Search behaviors by query string."""
         return self._get(f"behaviors/search?q={query}")
     
     def get_transmission_stats(self) -> Dict:
-        """Get statistics about behavior transmission types."""
-        return self._get("behaviors/stats/transmission")
+        """Get behavior transmission statistics."""
+        return self._get("behaviors/transmission_stats")
+    
+    def get_domain_stats(self) -> Dict:
+        """Get counts of behaviors by domain."""
+        return self._get("behaviors/stats/domain")
+    
+    def get_behavior_timeline(self) -> List[Dict]:
+        """Get behavior counts by year."""
+        return self._get("behaviors/timeline")
+    
+    def get_species_by_canonical_id(self, canonical_id: str) -> Optional[Dict]:
+        """Get a specific species by its canonical ID (e.g. 'Berardius_bairdii').
+
+        Args:
+            canonical_id: Canonical ID of the species (e.g. 'Berardius_bairdii')
+        Returns:
+            Species data if found, None if not found
+        """
+        species = self.get_all_species()
+        for s in species:
+            if s['canonical_id'] == canonical_id:
+                return s
+        return None
+    
+    def create_species(self, species_data: Dict) -> Dict:
+        """Create a new species."""
+        return self._post("species", species_data)
+    
+    def update_species(self, species_id: int, species_data: Dict) -> Dict:
+        """Update an existing species."""
+        return self._put(f"species/{species_id}", species_data)
+    
+    def delete_species(self, species_id: int) -> Dict:
+        """Delete a species."""
+        return self._delete(f"species/{species_id}")
     
     # Visualization methods
     def plot_class_distribution(self) -> None:

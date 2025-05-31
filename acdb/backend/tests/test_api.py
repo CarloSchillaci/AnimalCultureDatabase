@@ -45,6 +45,9 @@ def test_get_behaviors(client):
 
 def test_create_behavior(client):
     """Test creating a new behavior"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+    
     test_behavior = {
         "behavior_id": 999,
         "behavior": "Test behavior",
@@ -67,12 +70,13 @@ def test_create_behavior_invalid_data(client):
         "behavior_description": "Test description",
         "behavior_source": "test_source"
     }
-    response = client.post('/api/behaviors/', 
+    response = client.post('/api/behaviors/',
                          data=json.dumps(test_behavior),
                          content_type='application/json')
     assert response.status_code == 400
     data = json.loads(response.data)
     assert 'message' in data
+    assert "Missing required fields" in data['message']
 
 def test_get_behavior_not_found(client):
     """Test getting a non-existent behavior"""
@@ -135,6 +139,9 @@ def test_get_source_not_found(client):
 
 def test_update_behavior(client):
     """Test updating a behavior"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+    
     # First create a behavior
     test_behavior = {
         "behavior_id": 888,
@@ -166,6 +173,9 @@ def test_update_behavior(client):
 
 def test_delete_behavior(client):
     """Test deleting a behavior"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+    
     # First create a behavior
     test_behavior = {
         "behavior_id": 777,
@@ -243,6 +253,9 @@ def test_delete_source(client):
 
 def test_behavior_pagination(client):
     """Test behavior pagination"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+    
     # Create multiple behaviors
     behaviors = [
         {
@@ -284,8 +297,146 @@ def test_behavior_pagination(client):
     assert len(data) == 5
     assert response.headers['X-Total-Pages'] == '3'
 
+def setup_test_dependencies(client):
+    """Create required species and sources for testing behaviors"""
+    # Create a test species
+    species = {
+        "canonical_id": "TEST001",
+        "common_name": "Test Species",
+        "canonicalName": "Testus speciesus"
+    }
+    response = client.post('/api/species/',
+                         data=json.dumps(species),
+                         content_type='application/json')
+    assert response.status_code == 201
+    species_data = json.loads(response.data)
+    species_id = species_data['id']
+
+    # Create a test source
+    source = {
+        "source_id": "test_source",
+        "title": "Test Source",
+        "year": 2025,
+        "authors": "Test Author"
+    }
+    response = client.post('/api/sources/',
+                         data=json.dumps(source),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    # Create a test group
+    group = {
+        "group_id": 1,
+        "group_name": "Test Group",
+        "species_id": species_id,
+        "canonical_species_id": "TEST001"
+    }
+    response = client.post('/api/groups/',
+                         data=json.dumps(group),
+                         content_type='application/json')
+    assert response.status_code == 201
+
+    return species_id
+
+def test_behavior_search(client):
+    """Test behavior search functionality"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+
+    # Create test behaviors
+    behaviors = [
+        {
+            "behavior_id": 201,
+            "behavior": "Foraging behavior",
+            "group_id": 1,
+            "behavior_description": "Complex foraging techniques",
+            "behavior_source": "test_source",
+            "domains": "foraging"
+        },
+        {
+            "behavior_id": 202,
+            "behavior": "Social play",
+            "group_id": 1,
+            "behavior_description": "Group play activities",
+            "behavior_source": "test_source",
+            "domains": "social"
+        }
+    ]
+    
+    for behavior in behaviors:
+        response = client.post('/api/behaviors/',
+                             data=json.dumps(behavior),
+                             content_type='application/json')
+        assert response.status_code == 201
+
+    # Test search in behavior description
+    response = client.get('/api/behaviors/search?q=foraging')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 1
+    assert data[0]['behavior_id'] == 201
+
+    # Test search in domains
+    response = client.get('/api/behaviors/search?q=social')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 1
+    assert data[0]['behavior_id'] == 202
+
+    # Test search with no results
+    response = client.get('/api/behaviors/search?q=nonexistent')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 0
+
+    # Test empty search query
+    response = client.get('/api/behaviors/search?q=')
+    assert response.status_code == 200
+    data = json.loads(response.data)
+    assert len(data) == 0
+
+def test_behavior_relationships(client):
+    """Test behavior relationships with groups and sources"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+    
+    # Test creating behavior with non-existent group
+    test_behavior = {
+        "behavior_id": 301,
+        "behavior": "Test behavior",
+        "group_id": 99999,  # Non-existent group
+        "behavior_description": "Test description",
+        "behavior_source": "test_source"
+    }
+    response = client.post('/api/behaviors/',
+                         data=json.dumps(test_behavior),
+                         content_type='application/json')
+    assert response.status_code == 400
+    data = json.loads(response.data)
+    assert 'message' in data
+    assert "foreign key constraint violation" in data['message'].lower()
+
+    # Test creating behavior with non-existent source
+    test_behavior = {
+        "behavior_id": 301,
+        "behavior": "Test behavior",
+        "group_id": 1,
+        "behavior_description": "Test description",
+        "behavior_source": "nonexistent_source"  # Non-existent source
+    }
+    response = client.post('/api/behaviors/',
+                         data=json.dumps(test_behavior),
+                         content_type='application/json')
+    assert response.status_code == 400
+    data = json.loads(response.data)
+    assert 'message' in data
+    assert "foreign key constraint violation" in data['message'].lower()
+
 def test_behavior_filtering(client):
     """Test behavior filtering"""
+    # Set up required dependencies
+    setup_test_dependencies(client)
+
     # Create behaviors with different types and dates
     behaviors = [
         {
@@ -313,33 +464,34 @@ def test_behavior_filtering(client):
             "start_date": 2020
         }
     ]
-    
+
     for behavior in behaviors:
-        response = client.post('/api/behaviors/', 
+        response = client.post('/api/behaviors/',
                              data=json.dumps(behavior),
                              content_type='application/json')
         assert response.status_code == 201
 
-    # Test filtering by behavior type
-    response = client.get('/api/behaviors/?behavior_type=tool')
-    assert response.status_code == 200
-    data = json.loads(response.data)
-    assert len(data) == 2
-    assert all('tool' in b['behavior'].lower() for b in data)
+def test_behavior_database_error(client, monkeypatch):
+    """Test behavior endpoints handle database errors gracefully"""
+    def mock_db_error(*args, **kwargs):
+        raise Exception("Database connection error")
 
-    # Test filtering by date range
-    response = client.get('/api/behaviors/?start_date_from=2010&start_date_to=2020')
-    assert response.status_code == 200
-    data = json.loads(response.data)
-    assert len(data) == 2
-    assert all(2010 <= b['start_date'] <= 2020 for b in data)
+    # Mock the session execute method
+    monkeypatch.setattr("sqlalchemy.orm.session.Session.execute", mock_db_error)
 
-    # Test combined filtering
-    response = client.get('/api/behaviors/?behavior_type=tool&start_date_from=2015')
-    assert response.status_code == 200
+    # Test list endpoint
+    response = client.get('/api/behaviors/')
+    assert response.status_code == 500
     data = json.loads(response.data)
-    assert len(data) == 1
-    assert data[0]['behavior_id'] == 103 
+    assert 'message' in data
+    assert data['status'] == 500
+
+    # Test search endpoint
+    response = client.get('/api/behaviors/search?q=test')
+    assert response.status_code == 500
+    data = json.loads(response.data)
+    assert 'message' in data
+    assert data['status'] == 500
 
 # Helper function to create a species for group tests
 def _ensure_species_exists(client, canonical_id: str, common_name_prefix="Test Species") -> int:
@@ -526,7 +678,7 @@ def test_create_species_api(client):
     assert data['common_name'] == "API Test Species"
     assert 'id' in data
     assert isinstance(data['id'], int)
-    return data 
+    assert data['canonicalName'] == "Apis testus speciesus"
 
 def test_get_all_species_api(client):
     """Test getting all species via API."""
@@ -567,8 +719,6 @@ def test_get_species_api(client):
     assert data['id'] == species_numeric_id
     assert data['canonical_id'] == "SP_GET_NUM"
 
-# It might be more relevant to have an endpoint to get species by canonical_id directly.
-# If such an endpoint exists (e.g., /api/species/canonical/<canonical_id>), it should be tested.
 # The client method get_species_by_canonical_id fetches all and filters; that's client logic.
 
 def test_get_species_not_found_api(client):

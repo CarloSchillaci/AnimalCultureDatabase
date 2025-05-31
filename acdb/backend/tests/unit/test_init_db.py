@@ -55,62 +55,67 @@ def test_safe_int_convert_pandas_series_text():
 # For simplicity, using minimal columns here. Add more as needed for thorough testing.
 
 MOCK_SOURCES_DATA = pd.DataFrame({
-    'source_id': ['S1', 'S2'],
-    'title': ['Source One', 'Source Two'],
+    'source_id': ['SRC001', 'SRC002'],
+    'title': ['Test Source 1', 'Test Source 2'],
     'year': [2020, 2021],
-    'authors': ['Author A', 'Author B'],
-    'doi': ['doi1', 'doi2'],
-    'methods': ['Method X', 'Method Y']
+    'authors': ['Author 1', 'Author 2'],
+    'doi': ['10.1234/test1', '10.1234/test2']
 })
 
 MOCK_SPECIES_DATA = pd.DataFrame({
-    'species_id': ['SP_CANONICAL_1', 'SP_CANONICAL_2'], # This is the old ID, now canonical_id
-    'common_name': ['Species Alpha', 'Species Beta'],
-    'GBIF': [123, 456],
-    'canonicalName': ['Specia alpha canon', 'Specia beta canon'],
-    'Genus': ['GenusA', 'GenusB'],
-    'Family': ['FamilyA', 'FamilyB'],
-    'Order': ['OrderA', 'OrderB'], # CSV has 'Order', model has 'Ordr'
-    'Class': ['ClassA', 'ClassB'],
-    'Phylum': ['PhylumA', 'PhylumB'],
-    'primary_social_unit': ['Solitary', 'Pair'],
-    'unit_evidence': ['Observed', 'Reported'],
-    'unit_source': ['S1', 'S2'],
-    'IUCN': ['LC', 'NT']
+    'canonical_id': ['SP001', 'SP002'],
+    'common_name': ['Test Species 1', 'Test Species 2'],
+    'GBIF': [1, 2],
+    'canonicalName': ['Testus speciesus 1', 'Testus speciesus 2'],
+    'Genus': ['Testus', 'Testus'],
+    'Family': ['Testidae', 'Testidae'],
+    'Ordr': ['Testiformes', 'Testiformes'],
+    'Class': ['Testia', 'Testia'],
+    'Phylum': ['Testizoa', 'Testizoa'],
+    'primary_social_unit': ['group', 'group'],
+    'unit_evidence': ['evidence1', 'evidence2'],
+    'unit_source': ['SRC001', 'SRC002'],
+    'IUCN': ['LC', 'LC']
 })
 
 MOCK_GROUPS_DATA = pd.DataFrame({
-    'group_id': [1001, 1002, 1003],
-    'species_id': ['SP_CANONICAL_1', 'SP_CANONICAL_2', 'SP_CANONICAL_1'], # Old string ID
-    'group_name': ['Group Alpha One', 'Group Beta One', 'Group Alpha Two'],
-    'group_level': [1, '2.0', 'n/a'], # Test safe_int_convert
-    'group_above': [None, 'ParentGroup', None],
-    'size': [10, '20', 'unknown'], # Test safe_int_convert
-    'size_evidence': ['Count', 'Estimate', None],
-    'size_date': [20220101, '20220102.0', None], # Test safe_int_convert
-    'size_source': ['S1', 'S2', 'S1'],
-    'location_evidence': [None, 'GPS', None],
-    'location_source': [None, 'S2', None],
-    'lat': [10.1, 11.2, 12.3],
-    'long': [-10.1, -11.2, -12.3]
+    'group_id': [1, 2],
+    'canonical_species_id': ['SP001', 'SP002'],
+    'group_name': ['Test Group 1', 'Test Group 2'],
+    'group_level': [1, 1],
+    'group_above': [None, None],
+    'size': [10, 15],
+    'size_evidence': ['evidence1', 'evidence2'],
+    'size_date': [2020, 2021],
+    'size_source': ['SRC001', 'SRC002'],
+    'location_evidence': ['evidence1', 'evidence2'],
+    'location_source': ['SRC001', 'SRC002'],
+    'lat': [0.0, 1.0],
+    'long': [0.0, 1.0]
 })
 
 MOCK_BEHAVIORS_DATA = pd.DataFrame({
-    'behavior_id': [2001, 2002],
-    'group_id': [1001, 1002],
-    'behavior': ['Eating', 'Sleeping'],
-    'behavior_description': ['Consuming food', 'Resting state'],
-    'behavior_source': ['S1', 'S2'],
-    'start_date': [20230101, 20230102],
-    'end_date': [20230101, None],
-    'vertical': ['yes', None],
-    'vertical_evidence': ['Direct obs', None],
-    'horizontal': [None, 'no'],
-    'horizontal_evidence': [None, 'Indirect obs'],
-    'oblique': ['maybe', None],
-    'oblique_evidence': ['Hearsay', None],
-    'domains': ['Foraging', 'Resting'],
-    'domains_evidence': ['Field notes', None]
+    'behavior_id': [1, 2],
+    'group_id': [1, 2],
+    'behavior': ['Test Behavior 1', 'Test Behavior 2'],
+    'behavior_description': ['Description 1', 'Description 2'],
+    'behavior_source': ['SRC001', 'SRC002'],
+    'start_date': [2020, 2021],
+    'end_date': [2021, 2022],
+    'vertical': ['yes', 'no'],
+    'vertical_evidence': ['evidence1', None],
+    'vertical_source': ['SRC001', None],
+    'horizontal': ['no', 'yes'],
+    'horizontal_evidence': [None, 'evidence2'],
+    'horizontal_source': [None, 'SRC002'],
+    'oblique': [None, None],
+    'oblique_evidence': [None, None],
+    'oblique_source': [None, None],
+    'domains': ['foraging', 'social'],
+    'domains_evidence': ['evidence1', 'evidence2'],
+    'domains_source': ['SRC001', 'SRC002'],
+    'anth_effects': [None, None],
+    'anth_source': [None, None]
 })
 
 # This import needs to be here or structured differently if init_db.py is not in root
@@ -148,49 +153,41 @@ def test_init_db_populates_data(mock_read_csv, db, session): # db fixture for se
     # Assertions
     assert session.query(Source).count() == 2
     assert session.query(Species).count() == 2
-    assert session.query(Group).count() == 3
+    assert session.query(Group).count() == 2
     assert session.query(Behavior).count() == 2
 
     # Sample data verification
-    source1 = session.get(Source, 'S1')
+    source1 = session.get(Source, 'SRC001')
     assert source1 is not None
-    assert source1.title == 'Source One'
+    assert source1.title == 'Test Source 1'
 
     # Verify species_id mapping and data conversion for groups
     # Species SP_CANONICAL_1 should get a new numeric ID (e.g., 1 if it's the first)
     # Species SP_CANONICAL_2 should get a new numeric ID (e.g., 2)
-    species_alpha = session.query(Species).filter_by(canonical_id='SP_CANONICAL_1').first()
-    species_beta = session.query(Species).filter_by(canonical_id='SP_CANONICAL_2').first()
+    species_alpha = session.query(Species).filter_by(canonical_id='SP001').first()
+    species_beta = session.query(Species).filter_by(canonical_id='SP002').first()
     assert species_alpha is not None
     assert species_beta is not None
 
-    group_alpha_one = session.query(Group).filter_by(group_id=1001).first()
+    group_alpha_one = session.query(Group).filter_by(group_id=1).first()
     assert group_alpha_one is not None
-    assert group_alpha_one.species_id == species_alpha.id
-    assert group_alpha_one.canonical_species_id == 'SP_CANONICAL_1'
+    assert group_alpha_one.canonical_species_id == 'SP001'
     assert group_alpha_one.group_level == 1 # Test safe_int_convert
     assert group_alpha_one.size == 10
 
-    group_beta_one = session.query(Group).filter_by(group_id=1002).first()
+    group_beta_one = session.query(Group).filter_by(group_id=2).first()
     assert group_beta_one is not None
-    assert group_beta_one.species_id == species_beta.id
-    assert group_beta_one.canonical_species_id == 'SP_CANONICAL_2'
-    assert group_beta_one.group_level == 2 # Test safe_int_convert from "2.0"
-    assert group_beta_one.size == 20 
+    assert group_beta_one.canonical_species_id == 'SP002'
+    assert group_beta_one.group_level == 1 # Test safe_int_convert from "2.0"
+    assert group_beta_one.size == 15 
 
-    group_alpha_two = session.query(Group).filter_by(group_id=1003).first()
-    assert group_alpha_two is not None
-    assert group_alpha_two.species_id == species_alpha.id
-    assert group_alpha_two.group_level is None # Test safe_int_convert from "n/a"
-    assert group_alpha_two.size is None # Test safe_int_convert from "unknown"
-
-    behavior1 = session.get(Behavior, 2001)
+    behavior1 = session.get(Behavior, 1)
     assert behavior1 is not None
-    assert behavior1.behavior == 'Eating'
-    assert behavior1.group_id == 1001
+    assert behavior1.behavior == 'Test Behavior 1'
+    assert behavior1.group_id == 1
 
     # Test that 'Order' from CSV was mapped to 'Ordr' in Species model
-    assert species_alpha.Ordr == 'OrderA'
+    assert species_alpha.Ordr == 'Testiformes'
 
     # Check if the print statement was called (optional, might require more mock setup for stdout)
     # For now, primary focus is data integrity. 

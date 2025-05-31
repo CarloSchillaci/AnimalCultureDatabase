@@ -46,6 +46,14 @@ from acdb.backend.app.models import Species, Group, Behavior, Source
 from acdb.backend.app.api import api
 from acdb.backend.app.custom_swagger_ui import custom_ui_for_api
 
+# Enable SQLite foreign key constraints
+with app.app_context():
+    def _fk_pragma_on_connect(dbapi_con, con_record):
+        dbapi_con.execute('pragma foreign_keys=ON')
+
+    from sqlalchemy import event
+    event.listen(db.engine, 'connect', _fk_pragma_on_connect)
+
 # Register the custom Swagger UI view
 @api.documentation
 def custom_docs_view():
