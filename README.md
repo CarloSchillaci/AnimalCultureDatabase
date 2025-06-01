@@ -9,21 +9,23 @@ The Animal Culture Database (ACDB) is a web service and client library designed 
 project_root/
 │
 ├── acdb/                # Main source code
-│   ├── backend/         # Backend API, models, routes, tests
-│   ├── frontend/        # Web frontend (templates, static assets)
-│   └── client/          # Python client library and tests
+│   ├── backend/        # Backend API
+│   │   ├── app/       # Core application
+│   │   │   ├── models/  # Database models (split by entity)
+│   │   │   ├── routes/  # API routes (split by entity)
+│   │   │   └── api.py   # API configuration
+│   │   └── tests/     # Backend tests
+│   └── frontend/       # Web frontend
 │
-├── data/                # Source CSVs and SQLite database
-├── init_db.py           # Database initialization script
-├── run.py, start.sh     # Application entry points
-├── README.md            # Project documentation
-└── setup.py, Pipfile    # Packaging and dependencies
+├── data/               # Source CSVs and SQLite database
+├── init_db.py         # Database initialization script
+├── run.py             # Application entry point
+└── setup.py           # Package configuration
 ```
 
 ### Component Overview
-- **Backend:** Flask-based REST API, SQLite database, ORM models
+- **Backend:** Flask-based REST API with Flask-RestX, SQLite database, SQLAlchemy ORM models
 - **Frontend:** HTML/CSS/JS (Bootstrap, Chart.js), dynamic data visualization
-- **Client Library:** Python package for API access, analysis, and visualization
 - **Data:** CSV files for initial import, SQLite for persistent storage
 
 ## Data Model
@@ -31,8 +33,10 @@ project_root/
 ### Entity-Relationship Diagram
 ```
 [Species] 1---* [Groups] 1---* [Behaviors]
-   |                        |
-   |                        *---* [Sources]
+   |            |
+   |            *---* [GroupInteractions]
+   |            |
+   |            *---* [Sources]
    *---* [Sources]
 ```
 
@@ -84,39 +88,97 @@ project_root/
 
 ## Quick Start
 
+### Prerequisites
+- Python 3.8 or higher
+- pip (Python package installer)
+- git
+
 ### Installation
-1. Clone the repository:
-```bash
-git clone https://github.com/carlo/acdb.git
-cd acdb
-```
 
-2. Create and activate virtual environment:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
+This project uses `pipenv` for managing dependencies and virtual environments during development. For basic usage or deployment, a standard `venv` and `pip` can also be used.
 
-3. Install dependencies:
-```bash
-pip install -e .
-```
+**Recommended for Development (using pipenv):**
 
-4. Start the application (includes database initialization):
-```bash
-./start.sh
-```
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/carlo/group_11_schillaci.git
+    cd group_11_schillaci
+    ```
 
-The server will start at http://localhost:8080
+2.  **Install pipenv** (if you don't have it already):
+    ```bash
+    pip install pipenv
+    ```
+
+3.  **Install project dependencies and create virtual environment:**
+    This command installs all packages from `Pipfile.lock` (including development dependencies like pytest).
+    ```bash
+    pipenv install --dev
+    ```
+
+4.  **Activate the virtual environment:**
+    ```bash
+    pipenv shell
+    ```
+    You should now see the virtual environment name (e.g., `(group_11_schillaci)`) in your shell prompt.
+
+**Alternative (using venv and pip):**
+
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/carlo/group_11_schillaci.git
+    cd group_11_schillaci
+    ```
+
+2.  **Create and activate a virtual environment:**
+    ```bash
+    # On Unix/macOS:
+    python3 -m venv .venv
+    source .venv/bin/activate
+
+    # On Windows:
+    python -m venv .venv
+    .venv\Scripts\activate
+    ```
+
+3.  **Install the package and its dependencies:**
+    This installs the `acdb-client` package in editable mode and its core dependencies listed in `setup.py`.
+    ```bash
+    pip install -e .
+    ```
+
+**After setting up the environment using either method, proceed with:**
+
+4.  Initialize the database:
+    ```bash
+    python init_db.py
+    ```
+
+5.  Start the server:
+    ```bash
+    python run.py --port 5000
+    ```
+
+The server will start at http://localhost:5000. If port 5000 is in use, you can specify a different port:
+```bash
+python run.py --port 8080
+```
 
 ### Running the Demo
-The project includes a comprehensive demo that showcases all major features:
 
-1. Make sure the server is running (see Installation steps above)
-2. Run the demo:
+1. Make sure the server is running (see step 5 above)
+2. In a new terminal, activate the virtual environment and run the demo:
 ```bash
-pipenv run python examples/demo.py
+# On Unix/macOS:
+source .venv/bin/activate
+python examples/demo.py
+
+# On Windows:
+.venv\Scripts\activate
+python examples/demo.py
 ```
+
+Note: If you changed the server port in step 5, you'll need to update the port in `examples/demo.py` to match.
 
 The demo will show:
 - List of all species in the database
@@ -138,39 +200,66 @@ When the geographic distribution is shown, open 'behavior_map.html' in your web 
 
 ## Troubleshooting
 
+### Virtual Environment Issues
+
+If you see errors about missing packages:
+
+1. Make sure you're in the virtual environment (you should see `(.venv)` in your prompt)
+2. Try reinstalling the package:
+   ```bash
+   pip install -e .
+   ```
+3. If you still have issues, try creating a fresh virtual environment:
+   ```bash
+   deactivate  # if you're in a virtual environment
+   rm -rf .venv
+   python3 -m venv .venv
+   source .venv/bin/activate  # or .venv\Scripts\activate on Windows
+   pip install -e .
+   ```
+
 ### Port in Use
+
 If you see "Address already in use" error when starting the server:
 
-1. Use the start script which automatically handles process cleanup:
-```bash
-./start.sh
-```
+1. Try using a different port:
+   ```bash
+   python run.py --port 8080  # or any other available port
+   ```
 
-2. Or manually:
-   - Kill Python processes: `pkill -f python`
-   - Kill processes on port 8080: `lsof -ti:8080 | xargs kill -9`
-   - On macOS, port 8080 is typically available as it's not used by system services
+2. Or find and kill the process using port 5000:
+   ```bash
+   # On Unix/macOS:
+   lsof -ti:5000 | xargs kill -9
+   
+   # On Windows (in PowerShell):
+   Get-Process -Id (Get-NetTCPConnection -LocalPort 5000).OwningProcess | Stop-Process -Force
+   ```
 
-### Virtual Environment
-Always use the `.venv` virtual environment:
-```bash
-# Activate the virtual environment
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+### Database Issues
 
-# Run commands
-python run.py
-python examples/demo.py
-```
+If you see database-related errors:
+
+1. Make sure the database is initialized:
+   ```bash
+   python init_db.py
+   ```
+
+2. If errors persist, try removing the existing database and reinitializing:
+   ```bash
+   rm -f data/acdb.sqlite
+   python init_db.py
+   ```
 
 ## Accessing the Database
 
 ### 1. Web Interface
-- Open http://localhost:8080 in your browser
+- Open http://localhost:5000 in your browser
 - Search and browse behaviors
 - View statistics and visualizations
 
 ### 2. API Documentation
-- Interactive API documentation: http://localhost:8080/docs
+- Interactive API documentation: http://localhost:5000/docs
 - Test API endpoints directly through the Swagger UI
 
 ### 3. Python Client Library
@@ -202,6 +291,25 @@ client.plot_behavior_trends()  # Multiple behavior trends in one figure
 patterns = client.analyze_behavior_patterns()  # Get detailed behavior analysis
 client.generate_summary_report()  # Generate comprehensive report with visualizations
 ```
+
+## Testing
+
+To run the full test suite:
+```bash
+python -m pytest
+```
+
+This will run all 80 tests, including:
+- Backend API tests
+- Database model tests
+- Client library tests
+- Integration tests
+
+Tests are organized in:
+- `acdb/backend/tests/` - Backend and API tests
+- `acdb/client/tests/` - Client library tests
+
+A separate test database is used to avoid interfering with production data.
 
 ## Features
 
@@ -259,51 +367,3 @@ client.generate_summary_report()  # Generate comprehensive report with visualiza
 - `GET /api/behaviors/timeline` - Get behavior timeline
 
 ### Sources
-- `GET /api/sources/` - Get all sources
-- `POST /api/sources/` - Create a new source
-- `GET /api/sources/<source_id>` - Get a specific source
-- `PUT /api/sources/<source_id>` - Update a specific source
-- `DELETE /api/sources/<source_id>` - Delete a specific source
-- `GET /api/sources/year/<year>` - Get sources by year
-
-## Data Structure
-
-The database consists of four main tables:
-
-1. **Species**: Contains taxonomic data and social structure information
-2. **Groups**: Information about specific groups of animals
-3. **Behaviors**: Details about cultural behaviors and their transmission
-4. **Sources**: References to primary sources
-
-## Contributing
-
-We welcome contributions! Please feel free to submit a Pull Request.
-
-## Running Tests
-
-The project includes a comprehensive test suite using pytest.
-
-To run all backend tests (unit and API):
-```bash
-PYTHONPATH=. pytest acdb/backend/tests/
-```
-
-To run client library tests:
-```bash
-PYTHONPATH=. pytest acdb/client/tests/
-```
-
-To run all tests:
-```bash
-PYTHONPATH=. pytest
-```
-You can add the `-s` flag to see print outputs during tests or `-W ignore::DeprecationWarning` to hide deprecation warnings from dependencies.
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Acknowledgments
-
-Thanks to the authors of the original dataset:
-Basava, Kiran Chetana; Alam, Md Nafis Ul; Martinet, Kristen; Roberts, Liam; Cherry, Paige; Garcia-Verdugo, Hector; et al. (2025). The Animal Culture Database (ACDB) v1.0.0 data and code. University of Arizona Research Data Repository. Dataset. https://doi.org/10.25422/azu.data.28850996.v1

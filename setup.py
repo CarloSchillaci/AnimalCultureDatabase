@@ -5,11 +5,18 @@ setup(
     version='1.0.0',
     packages=find_packages(),
     install_requires=[
+        'flask>=2.0.0',
+        'flask-sqlalchemy>=3.1.1',
+        'flask-restx>=1.3.0',
+        'flask-cors>=4.0.0',
         'requests>=2.31.0',
         'pandas>=2.2.1',
         'numpy>=1.26.4',
         'matplotlib>=3.8.3',
-        'seaborn>=0.13.2'
+        'seaborn>=0.13.2',
+        'folium>=0.15.1',
+        'squarify>=0.4.3',
+        'networkx>=3.2.1'
     ],
     author='Carlo Schillaci',
     author_email='carlo.schillaci@example.com',

@@ -63,7 +63,7 @@ MOCK_SOURCES_DATA = pd.DataFrame({
 })
 
 MOCK_SPECIES_DATA = pd.DataFrame({
-    'canonical_id': ['SP001', 'SP002'],
+    'species_id': ['SP001', 'SP002'],
     'common_name': ['Test Species 1', 'Test Species 2'],
     'GBIF': [1, 2],
     'canonicalName': ['Testus speciesus 1', 'Testus speciesus 2'],
@@ -80,7 +80,7 @@ MOCK_SPECIES_DATA = pd.DataFrame({
 
 MOCK_GROUPS_DATA = pd.DataFrame({
     'group_id': [1, 2],
-    'canonical_species_id': ['SP001', 'SP002'],
+    'species_id': ['SP001', 'SP002'],
     'group_name': ['Test Group 1', 'Test Group 2'],
     'group_level': [1, 1],
     'group_above': [None, None],

@@ -1,7 +1,13 @@
 import logging
+import argparse
 from acdb.backend.app import app
 
 if __name__ == '__main__':
+    # Parse command-line arguments
+    parser = argparse.ArgumentParser(description='Run the ACDB server')
+    parser.add_argument('--port', type=int, default=8080, help='Port to run the server on')
+    args = parser.parse_args()
+
     # Set up logging
     logging.basicConfig(
         level=logging.DEBUG,
@@ -10,4 +16,4 @@ if __name__ == '__main__':
     # Enable Flask debug mode
     app.debug = True
     # Run the app
-    app.run(host='0.0.0.0', port=8080, use_reloader=True) 
+    app.run(host='0.0.0.0', port=args.port, use_reloader=True) 

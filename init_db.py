@@ -57,7 +57,7 @@ def init_db():
                     unit_source = None  # Set to None if source doesn't exist
                 
                 species = Species(
-                    canonical_id=row['canonical_id'],
+                    canonical_id=row['species_id'],
                     common_name=row.get('common_name'),
                     GBIF=safe_int_convert(row.get('GBIF')),
                     canonicalName=row.get('canonicalName'),
@@ -73,7 +73,7 @@ def init_db():
                 )
                 db.session.add(species)
                 db.session.flush()  # Get new ID
-                species_id_map[row['canonical_id']] = species.id
+                species_id_map[row['species_id']] = species.id
             db.session.flush()  # Ensure species are available for groups
 
             # Load groups (depends on species)
@@ -89,15 +89,15 @@ def init_db():
                     location_source = None
                 
                 # Get the mapped species ID
-                species_id = species_id_map.get(row['canonical_species_id'])
+                species_id = species_id_map.get(row['species_id'])
                 if not species_id:
-                    print(f"Warning: Species {row['canonical_species_id']} not found, skipping group {row['group_id']}")
+                    print(f"Warning: Species {row['species_id']} not found, skipping group {row['group_id']}")
                     continue
                 
                 group = Group(
                     group_id=safe_int_convert(row['group_id']),
                     species_id=species_id,  # Use the mapped species ID
-                    canonical_species_id=row['canonical_species_id'],
+                    canonical_species_id=row['species_id'],
                     group_name=row.get('group_name'),
                     group_level=safe_int_convert(row.get('group_level')),
                     group_above=row.get('group_above'),

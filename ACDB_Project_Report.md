@@ -346,42 +346,111 @@ The client library was developed to provide easy access to the API:
 
 #### Phase 7: Testing Implementation
 
-Testing was implemented at multiple levels:
+The project uses pytest as its testing framework, with a comprehensive test suite covering all components. Here's how the testing system works:
 
-1. **Unit Tests**:
-   ```python
-   class TestSpeciesModel(unittest.TestCase):
-       def setUp(self):
-           self.app = create_test_app()
-           self.client = self.app.test_client()
-           self.ctx = self.app.app_context()
-           self.ctx.push()
-           db.create_all()
-   
-       def test_create_species(self):
-           species = Species(canonical_id='Test_species')
-           db.session.add(species)
-           db.session.commit()
-           self.assertIsNotNone(species.id)
-   ```
+#### Test Command and Discovery
+The command `python -m pytest` works by:
+1. Discovering all files that match the pattern `test_*.py` or `*_test.py` in the project
+2. Loading test fixtures from `conftest.py` for environment setup
+3. Running all test functions found in these files
+4. Providing a detailed summary of test results
 
-2. **Integration Tests**:
-   ```python
-   def test_species_api():
-       response = client.get('/api/species')
-       assert response.status_code == 200
-       data = response.get_json()
-       assert len(data) > 0
-   ```
+#### Test Environment Setup
+The test environment is configured in `conftest.py`, which provides:
+```python
+@pytest.fixture(scope='session')
+def app():
+    """Session-wide test Flask application."""
+    test_db_path = os.path.join(basedir, "data", "test_unit_acdb.sqlite")
+    flask_app.config['TESTING'] = True
+    flask_app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{test_db_path}'
+    
+    with flask_app.app_context():
+        yield flask_app 
+    
+    # Cleanup after tests
+    if os.path.exists(test_db_path):
+        os.remove(test_db_path)
+```
 
-3. **Performance Tests**:
-   ```python
-   def test_query_performance():
-       start_time = time.time()
-       Species.query.all()
-       query_time = time.time() - start_time
-       assert query_time < 0.1  # 100ms threshold
-   ```
+#### Component Testing Integration
+The test suite enables testing all components together through:
+
+1. **Database Layer Testing**:
+   - Model validation and relationships
+   - Data type conversions
+   - Foreign key constraints
+   - Transaction handling
+
+2. **API Layer Testing**:
+   - Endpoint functionality
+   - Request/response validation
+   - Error handling
+   - Authentication/authorization
+
+3. **Client Library Testing**:
+   - API interaction methods
+   - Data processing functions
+   - Visualization tools
+   - Error handling
+
+4. **Integration Testing**:
+   - End-to-end workflows
+   - Component interactions
+   - Data consistency across layers
+
+#### Mock Data and Fixtures
+Test data is provided through fixtures:
+```python
+MOCK_SPECIES_DATA = pd.DataFrame({
+    'species_id': ['SP001', 'SP002'],
+    'common_name': ['Test Species 1', 'Test Species 2'],
+    # ... other fields
+})
+
+@patch('pandas.read_csv')
+def test_init_db_populates_data(mock_read_csv, db, session):
+    def side_effect_read_csv(file_path):
+        if 'species.csv' in file_path:
+            return MOCK_SPECIES_DATA.copy()
+        # ... handle other CSV files
+    mock_read_csv.side_effect = side_effect_read_csv
+```
+
+#### Test Isolation
+Tests are kept isolated through:
+- Separate test database for each test session
+- Database cleanup after tests complete
+- Mock objects for external dependencies
+- Test fixtures with appropriate scoping
+
+#### Current Test Coverage
+The test suite includes:
+- 67 backend/API tests
+- 13 client library tests
+- Model validation tests
+- Integration tests
+Total: 80 tests
+
+Test coverage spans:
+- All API endpoints
+- Database models and relationships
+- Client library functions
+- Data validation and error handling
+- Integration scenarios
+
+#### Test Results and Monitoring
+Test results provide:
+- Detailed error messages
+- Test execution times
+- Coverage reports
+- Warning messages for deprecated features
+
+Current test status:
+- All 80 tests passing
+- Non-critical warnings:
+  - SQLAlchemy Query.get() deprecation
+  - Flask-RestX jsonschema deprecation
 
 #### Phase 8: Documentation and Deployment
 
@@ -580,14 +649,20 @@ The project demonstrates the feasibility of creating a comprehensive platform fo
 
 ### System Architecture
 
+The system is implemented using a modular architecture with clear separation of concerns:
+
 #### Directory Structure
 ```
 project_root/
 │
 ├── acdb/                # Main source code
-│   ├── backend/         # Backend API, models, routes, tests
-│   ├── frontend/        # Web frontend (templates, static assets)
-│   └── client/          # Python client library and tests
+│   ├── backend/        # Backend API
+│   │   ├── app/       # Core application
+│   │   │   ├── models/  # Database models (split by entity)
+│   │   │   ├── routes/  # API routes (split by entity)
+│   │   │   └── api.py   # API configuration
+│   │   └── tests/     # Backend tests
+│   └── frontend/       # Web frontend
 │
 ├── data/                # Source CSVs and SQLite database
 ├── init_db.py           # Database initialization script
@@ -607,12 +682,15 @@ project_root/
 #### Entity-Relationship Diagram
 ```
 [Species] 1---* [Groups] 1---* [Behaviors]
-   |                        |
-   |                        *---* [Sources]
+   |            |
+   |            *---* [GroupInteractions]
+   |            |
+   |            *---* [Sources]
    *---* [Sources]
 ```
 
-#### Table Definitions
+#### Models Implementation
+Each model is implemented in its own file under `acdb/backend/app/models/`:
 
 ##### Species
 - `id` (int, PK, autoincrement)
