@@ -6,11 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="e13ed070-f868-4027-b555-5ca61a301b4d" name="Changes" comment="Endpoints test fix + Warning  Error detection improvement">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ACDB_Project_Report.md" beforeDir="false" afterPath="$PROJECT_DIR$/ACDB_Project_Report.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/acdb_client/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb_client/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/acdb_client/client.py" beforeDir="false" afterPath="$PROJECT_DIR$/acdb_client/client.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data/acdb.sqlite" beforeDir="false" afterPath="$PROJECT_DIR$/data/acdb.sqlite" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -14,14 +14,22 @@ project_root/
 │   │   │   ├── models/  # Database models (split by entity)
 │   │   │   ├── routes/  # API routes (split by entity)
 │   │   │   └── api.py   # API configuration
-│   │   └── tests/     # Backend tests
-│   └── frontend/       # Web frontend
+│   │   └── tests/     # Backend tests 
+│   ├── frontend/       # Web frontend
+│   │
+│   └── client/
+│       └── tests/ # acdb_client tests
 │
+├── acdb_client/   # Client package
+│   └─ client.py  # Client library
+│   
+├── examples/
+│   └── demo.py          # Showcasing demo 
 ├── data/                # Source CSVs and SQLite database
 ├── init_db.py           # Database initialization script
 ├── run.py, start.sh     # Application entry points
 ├── README.md            # Project documentation
-└── setup.py, Pipfile    # Packaging and dependencies
+└── setup.py, Pipfile, pyproject.toml    # Packaging and dependencies
 ```
 
 ### Component Overview
@@ -100,24 +108,18 @@ This project uses `pipenv` for managing dependencies and virtual environments du
 
 **Recommended for Development (using pipenv):**
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/carlo/group_11_schillaci.git
-    cd group_11_schillaci
-    ```
-
-2.  **Install pipenv** (if you don't have it already):
+1.  **Install pipenv** (if you don't have it already):
     ```bash
     pip install pipenv
     ```
 
-3.  **Install project dependencies and create virtual environment:**
+2.  **Install project dependencies and create virtual environment:**
     This command installs all packages from `Pipfile.lock` (including development dependencies like pytest).
     ```bash
     pipenv install --dev
     ```
 
-4.  **Activate the virtual environment:**
+3.  **Activate the virtual environment:**
     ```bash
     pipenv shell
     ```
@@ -125,13 +127,8 @@ This project uses `pipenv` for managing dependencies and virtual environments du
 
 **Alternative (using venv and pip):**
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/carlo/group_11_schillaci.git
-    cd group_11_schillaci
-    ```
 
-2.  **Create and activate a virtual environment:**
+1.  **Create and activate a virtual environment:**
     ```bash
     # On Unix/macOS:
     python3 -m venv .venv
@@ -142,7 +139,7 @@ This project uses `pipenv` for managing dependencies and virtual environments du
     .venv\Scripts\activate
     ```
 
-3.  **Install the package and its dependencies:**
+2.  **Install the package and its dependencies:**
     This installs the `acdb-client` package in editable mode and its core dependencies listed in `setup.py`.
     ```bash
     pip install -e .

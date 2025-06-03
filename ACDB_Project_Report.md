@@ -1,4 +1,5 @@
-# Animal Culture Database (ACDB) - Project Report
+# Animal Culture Database (ACDB) - Project Report - by Carlo Schillaci
+
 
 ## Table of Contents
 1. [Abstract](#abstract)
