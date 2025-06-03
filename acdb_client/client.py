@@ -15,7 +15,7 @@ import squarify
 class ACDBClient:
     """Client for interacting with the Animal Culture Database (ACDB) API."""
     
-    def __init__(self, base_url: str = 'http://localhost:5000'):
+    def __init__(self, base_url: str = 'http://localhost:8080'):
         """Initialize client with API base URL."""
         self.base_url = base_url.rstrip('/')
 

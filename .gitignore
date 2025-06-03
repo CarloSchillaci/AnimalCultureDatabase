@@ -83,4 +83,33 @@ coverage.xml
 *.log
 
 # Generated output files
-behavior_catalog.txt 
+behavior_catalog.txt
+
+# Build and distribution artifacts
+/dist/
+/build/
+*.egg-info/
+
+# Virtual environments
+.venv/
+test_venv/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+
+# Jupyter and test cache
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Logs and misc
+*.log
+
+# Existing project-specific ignores
+# ... existing code ... 

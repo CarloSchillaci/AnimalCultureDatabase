@@ -165,6 +165,40 @@ The server will start at http://localhost:5000. If port 5000 is in use, you can 
 python run.py --port 8080
 ```
 
+## Installing the Client Library from a Wheel
+
+If you want to use the ACDB client library as a standalone package, you can install it from the built wheel file:
+
+1. **Build the wheel (if you haven't already):**
+   ```bash
+   pip install build
+   python -m build
+   # The wheel file will be in the dist/ directory
+   ```
+
+2. **Create and activate a new virtual environment (recommended):**
+   ```bash
+   python -m venv test_venv
+   source test_venv/bin/activate  # On Unix/macOS
+   # .\\test_venv\\Scripts\\activate  # On Windows
+   ```
+
+3. **Install the wheel:**
+   ```bash
+   pip install dist/acdb_client-1.0.0-py3-none-any.whl
+   ```
+
+4. **Usage example:**
+   ```python
+   from acdb_client import ACDBClient
+   client = ACDBClient('http://localhost:5000')  # or your server URL/port
+   species = client.get_all_species()
+   print(f"Number of species: {len(species)}")
+   print("First species:", species[0] if species else "No species found.")
+   ```
+
+This allows you to use the client library in any Python project or environment, just like any other package from PyPI.
+
 ### Running the Demo
 
 1. Make sure the server is running (see step 5 above)

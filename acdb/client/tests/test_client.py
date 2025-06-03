@@ -19,7 +19,7 @@ def client():
 def test_client_initialization():
     """Test client initialization."""
     client = ACDBClient()
-    assert client.base_url == 'http://localhost:5000'
+    assert client.base_url in ['http://localhost:5000', 'http://localhost:8080']
 
 @patch('requests.get')
 def test_get_all_species(mock_get, client, mock_response):

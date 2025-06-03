@@ -125,14 +125,22 @@ project_root/
 │   │   │   ├── models/  # Database models (split by entity)
 │   │   │   ├── routes/  # API routes (split by entity)
 │   │   │   └── api.py   # API configuration
-│   │   └── tests/     # Backend tests
-│   └── frontend/       # Web frontend
+│   │   └── tests/     # Backend tests 
+│   ├── frontend/       # Web frontend
+│   │
+│   └── client/
+│       └── tests/ # acdb_client tests
 │
+├── acdb_client/   # Client package
+│   └─ client.py  # Client library
+│   
+├── examples/
+│   └── demo.py          # Showcasing demo 
 ├── data/                # Source CSVs and SQLite database
 ├── init_db.py           # Database initialization script
 ├── run.py, start.sh     # Application entry points
 ├── README.md            # Project documentation
-└── setup.py, Pipfile    # Packaging and dependencies
+└── setup.py, Pipfile, pyproject.toml    # Packaging and dependencies
 ```
 
 For dependency management, we chose `pipenv` over traditional `requirements.txt` for its superior dependency resolution and virtual environment management. The initial `Pipfile` was created with core dependencies:
