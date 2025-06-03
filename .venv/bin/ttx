@@ -1,4 +1,4 @@
-#!/Users/carlo/PycharmProjects/group_11_schillaci/.venv/bin/python
+#!/Users/carlo/PycharmProjects/group_11_schillaci/.venv/bin/python3.11
 # -*- coding: utf-8 -*-
 import re
 import sys

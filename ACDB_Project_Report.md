@@ -24,6 +24,15 @@
 ## Abstract
 The Animal Culture Database (ACDB) project addresses the need for a comprehensive, accessible database of animal cultural behaviors. This web service and client library solution enables researchers, educators, and data scientists to access, analyze, and visualize data about animal cultural behaviors across species. The project implements a Flask-based REST API backend with SQLite database integration, a web frontend for user interaction, and a Python client library for programmatic access. Key achievements include successful implementation of CRUD operations, advanced querying capabilities, data visualization tools, and comprehensive testing coverage. The system effectively manages data about species, groups, behaviors, and bibliographic sources, supporting research in animal behavior and cultural evolution. While the current implementation successfully meets its core objectives, future enhancements could include real-time data updates and machine learning integration for behavior pattern analysis.
 
+## Dataset Provenance and Structure
+The ACDB project is built upon the open-access Animal Culture Database. The dataset synthesizes data on 128 socially transmitted behaviors across 61 animal species, including vocal communication, migration, predator defense, foraging, play, mating displays, and more. The database structure includes four main tables:
+- **species.csv**: Taxonomic and social structure data for each species.
+- **groups.csv**: Group-level data, including location, size, and social hierarchy.
+- **behaviors.csv**: Descriptions of cultural behaviors, transmission modes, and anthropogenic effects.
+- **sources.csv**: Bibliographic references for all data points.
+
+This dataset is a critical resource for understanding the distribution and ecological significance of animal cultural behaviors, and is accessible at: https://datadiversitylab.github.io/ACDB/.
+
 ## Introduction
 This report presents the development and implementation of the Animal Culture Database (ACDB) project. The document is structured as follows:
 1. Motivation and context of the project
@@ -59,7 +68,47 @@ However, these solutions lack:
 
 ## 4. Approach to the Problem
 
-### 4.1 Development Methodology
+### 4.1 Mapping Course Concepts to Implementation
+
+| Course Concept         | Implementation in ACDB Project                                                                                 |
+|-----------------------|----------------------------------------------------------------------------------------------------------------|
+| Object Oriented Prog. | All core components (models, API, client) are implemented as Python classes, using OOP principles.             |
+| Encapsulation         | Data and methods are encapsulated within classes (e.g., Species, Group, Behavior, ACDBClient).                 |
+| Inheritance           | Shared logic is abstracted in base classes; e.g., common API resource patterns, model inheritance.             |
+| Abstraction           | Abstract base classes and interfaces are used for extensibility (e.g., analysis/visualization tools).          |
+| Polymorphism          | Methods like plot_behavior_distribution() work with different data types and subclasses.                        |
+| Modules & Packages    | Code is organized into logical packages: backend, frontend, client, models, routes, tests.                     |
+| Dependency Mgmt.      | Pipenv is used for dependency management; all dependencies are declared in Pipfile.                             |
+| Web Services (Flask)  | Backend is a Flask REST API, exposing CRUD and advanced endpoints.                                              |
+| Version Management    | GIT is used for source control, with feature branches and main branch integration.                              |
+| Software Testing      | Pytest is used for unit and integration testing; coverage includes backend, client, and integration flows.      |
+
+### 4.2 Software Engineering Best Practices
+- **Encapsulation**: All data access and business logic are encapsulated in classes and methods, preventing direct manipulation of internal state.
+- **Inheritance & Abstraction**: Shared logic is abstracted in base classes for models and client utilities, supporting code reuse and extension.
+- **Polymorphism**: Visualization and analysis methods are designed to operate on various data types and subclasses.
+- **Modular Design**: The project is structured into clear modules and packages, supporting maintainability and scalability.
+- **Dependency Management**: Pipenv ensures reproducible environments and easy dependency updates.
+- **Testing**: Comprehensive unit and integration tests ensure reliability and facilitate refactoring.
+- **Documentation**: All public methods and classes are documented; API documentation is auto-generated with Swagger.
+- **Version Control**: GIT is used for all development, with feature branches, pull requests, and code reviews.
+
+### 4.3 Version Management and GIT Workflow
+- **Repository Structure**: All code is versioned in the provided GIT repository.
+- **Branching Model**: Development occurs on feature branches, merged into main after review and testing.
+- **Commit Practices**: Commits are atomic and descriptive, referencing issues or features.
+- **Continuous Integration**: Tests are run before merging to main, ensuring code quality.
+- **Release Management**: The client library is packaged as a wheel for distribution.
+
+### 4.4 Demo Application and Deliverables
+- **Demo Application**: A sample script and web frontend demonstrate the client library's ability to interact with the web service, perform CRUD operations, advanced queries, and generate visualizations.
+- **Deliverables**:
+  1. Demo application showcasing client and web service features.
+  2. Source code of all components, versioned in GIT.
+  3. This technical project report.
+  4. Final presentation summarizing the project and demonstrating key features.
+
+### 4.4 Development Methodology
 
 Our development process followed an iterative approach with continuous integration practices. Here's a detailed narrative of how each phase was implemented:
 
@@ -72,12 +121,18 @@ project_root/
 │
 ├── acdb/                # Main package directory
 │   ├── backend/        # Backend services
-│   ├── frontend/       # Frontend components
-│   └── client/         # Client library
+│   │   ├── app/       # Core application
+│   │   │   ├── models/  # Database models (split by entity)
+│   │   │   ├── routes/  # API routes (split by entity)
+│   │   │   └── api.py   # API configuration
+│   │   └── tests/     # Backend tests
+│   └── frontend/       # Web frontend
 │
-├── data/               # Data storage
-├── docs/               # Documentation
-└── tests/              # Test suites
+├── data/                # Source CSVs and SQLite database
+├── init_db.py           # Database initialization script
+├── run.py, start.sh     # Application entry points
+├── README.md            # Project documentation
+└── setup.py, Pipfile    # Packaging and dependencies
 ```
 
 For dependency management, we chose `pipenv` over traditional `requirements.txt` for its superior dependency resolution and virtual environment management. The initial `Pipfile` was created with core dependencies:
@@ -626,24 +681,31 @@ Limitations:
 ## 6. Conclusion
 The ACDB project successfully addresses the need for a comprehensive animal cultural behavior database system. The implementation provides:
 
-Contributions to State of the Art:
-- First integrated solution for animal cultural behavior data
-- Novel approach to behavior pattern analysis
-- Flexible and extensible architecture
+### Mapping Requirements to Implementation
+| Requirement                                   | Implementation Reference                                  |
+|-----------------------------------------------|----------------------------------------------------------|
+| Database-backed web service                   | Flask + SQLAlchemy backend, SQLite database               |
+| CRUD operations                              | REST API endpoints for all entities                       |
+| Advanced operations (stats, queries)          | Aggregation, search, and statistics endpoints             |
+| Flask framework                              | All backend logic implemented in Flask                    |
+| Client library for API interaction            | acdb_client Python package                               |
+| Diagram/plot generation                      | Client library visualization methods (matplotlib, seaborn)|
+| GIT version management                       | All code versioned in GIT, with workflow as described     |
+| Object-oriented design                        | Classes for models, API, client, analysis, visualization  |
+| Dependency management                        | Pipenv, Pipfile, wheel packaging for client               |
+| Unit testing                                 | Pytest, 80+ tests, backend and client coverage            |
 
-Scope and Limits:
-- Covers major animal cultural behaviors
-- Supports research and educational use
-- Limited by pre-defined behavior categories
+### Software Engineering Best Practices
+The project demonstrates:
+- Robust OOP design (encapsulation, inheritance, abstraction, polymorphism)
+- Modular, maintainable codebase
+- Automated testing and CI practices
+- Clear documentation and API specification
+- Reproducible environments and dependency management
+- Effective use of version control and collaborative workflow
 
-Future Work:
-- Real-time data updates
-- Machine learning integration
-- Mobile application development
-- Extended behavior categories
-- Integration with other biological databases
-
-The project demonstrates the feasibility of creating a comprehensive platform for animal cultural behavior research while providing a foundation for future enhancements and extensions.
+### Dataset and Scientific Impact
+By leveraging the ACDB dataset (Basava et al., 2025), this project provides a unique platform for research, education, and conservation, enabling new insights into animal cultural behaviors and their ecological significance.
 
 ## Technical Documentation
 
@@ -1032,4 +1094,4 @@ Current Test Status:
 - **Behavioral Transmission:** Vertical (parent-offspring), horizontal (peer-to-peer), oblique (non-parent adult to young)
 
 ## References
-[List of academic papers and technical resources used in the project] 
+https://datadiversitylab.github.io/ACDB/ by Kiran Chetana Basava, Md Nafis Ul Alam, Kristen Martinet, Liam Roberts, Paige Cherry, Hector Garcia-Verdugo, and Cristian Roman Palacios. 

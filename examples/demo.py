@@ -2,7 +2,7 @@ from acdb_client.client import ACDBClient
 
 def main():
     # Initialize the client
-    client = ACDBClient(base_url="http://localhost:5000")
+    client = ACDBClient(base_url="http://localhost:8080")
     
     print("=== Animal Culture Database Analysis ===\n")
     

@@ -8,8 +8,8 @@ The Animal Culture Database (ACDB) is a web service and client library designed 
 ```
 project_root/
 │
-├── acdb/                # Main source code
-│   ├── backend/        # Backend API
+├── acdb/                # Main package directory
+│   ├── backend/        # Backend services
 │   │   ├── app/       # Core application
 │   │   │   ├── models/  # Database models (split by entity)
 │   │   │   ├── routes/  # API routes (split by entity)
@@ -17,10 +17,11 @@ project_root/
 │   │   └── tests/     # Backend tests
 │   └── frontend/       # Web frontend
 │
-├── data/               # Source CSVs and SQLite database
-├── init_db.py         # Database initialization script
-├── run.py             # Application entry point
-└── setup.py           # Package configuration
+├── data/                # Source CSVs and SQLite database
+├── init_db.py           # Database initialization script
+├── run.py, start.sh     # Application entry points
+├── README.md            # Project documentation
+└── setup.py, Pipfile    # Packaging and dependencies
 ```
 
 ### Component Overview
@@ -34,7 +35,7 @@ project_root/
 ```
 [Species] 1---* [Groups] 1---* [Behaviors]
    |            |
-   |            *---* [GroupInteractions]
+   |            |
    |            |
    |            *---* [Sources]
    *---* [Sources]
@@ -230,7 +231,7 @@ If you see "Address already in use" error when starting the server:
 2. Or find and kill the process using port 5000:
    ```bash
    # On Unix/macOS:
-   lsof -ti:5000 | xargs kill -9
+   lsof -ti:8080 | xargs kill -9
    
    # On Windows (in PowerShell):
    Get-Process -Id (Get-NetTCPConnection -LocalPort 5000).OwningProcess | Stop-Process -Force
@@ -366,4 +367,12 @@ A separate test database is used to avoid interfering with production data.
 - `GET /api/behaviors/search?q=<query>` - Search behaviors
 - `GET /api/behaviors/timeline` - Get behavior timeline
 
-### Sources
+## Dataset Citation
+Basava, K.C., Md Nafis Ul Alam, K. Martinet, L. Roberts, P. Cherry, H. Garcia-Verdugo, C.R. Palacios (2025). Animal Culture Database (ACDB). https://datadiversitylab.github.io/ACDB/
+
+## License
+This project and the ACDB dataset are released under the [CC BY 4.0 License](https://creativecommons.org/licenses/by/4.0/).
+
+## Acknowledgements
+- Dataset authors and the Data Diversity Lab
+- Course instructors and teaching assistants
